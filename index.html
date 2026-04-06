@@ -504,10 +504,31 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
       <div class="menu-tabs" id="estoqueTabs" style="margin:0">
         <button class="menu-tab active" onclick="showEstoqueTab('insumos',this)">📦 Insumos</button>
         <button class="menu-tab" onclick="showEstoqueTab('historico',this)">🕐 Histórico</button>
+        <button class="menu-tab" onclick="showEstoqueTab('custos',this)">💰 Custos</button>
       </div>
     </div>
     <div class="card-body" style="padding:0" id="estoqueTabInsumos">
       <table class="data-table" id="estoqueTable"></table>
+    </div>
+    <div style="display:none" id="estoqueTabCustos">
+      <div style="padding:16px 20px 0" id="custoKpis"></div>
+      <div style="padding:16px 20px">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+          <div class="title-bar"></div>Gasto por Insumo (entradas)
+          <select id="custoFiltroMes" onchange="renderCustoHistorico()" style="margin-left:auto;font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;color:var(--text);background:var(--surface)">
+            <option value="">Todos os períodos</option>
+            <option value="04">Abril</option>
+            <option value="03">Março</option>
+          </select>
+        </div>
+        <table class="data-table" id="custoTable"></table>
+      </div>
+      <div style="padding:0 20px 20px">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+          <div class="title-bar" style="background:var(--gold)"></div>Evolução do Preço por Compra
+        </div>
+        <table class="data-table" id="custoPrecoTable"></table>
+      </div>
     </div>
     <div style="display:none" id="estoqueTabHistorico">
       <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -855,26 +876,44 @@ const ESTOQUE = [
 ];
 
 const HISTORICO_ESTOQUE = [
-  {data:'06/04',hora:'08:30',insumo:'Filé Mignon',tipo:'entrada',qtd:5,un:'kg',nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
-  {data:'06/04',hora:'08:30',insumo:'Salmão Fresco',tipo:'entrada',qtd:4,un:'kg',nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
-  {data:'06/04',hora:'08:30',insumo:'Camarão Rosa',tipo:'entrada',qtd:3,un:'kg',nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
-  {data:'06/04',hora:'09:15',insumo:'Rúcula',tipo:'entrada',qtd:8,un:'maço',nf:'NF #4822',resp:'Carlos Mendes',obs:'Fornecedor: Hortifruti São Jorge'},
-  {data:'06/04',hora:'09:15',insumo:'Tomate Cereja',tipo:'entrada',qtd:6,un:'kg',nf:'NF #4822',resp:'Carlos Mendes',obs:'Fornecedor: Hortifruti São Jorge'},
+  // ── Abril ──
+  {data:'06/04',hora:'08:30',insumo:'Filé Mignon',tipo:'entrada',qtd:5,un:'kg',custoUnit:65.00,nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'06/04',hora:'08:30',insumo:'Salmão Fresco',tipo:'entrada',qtd:4,un:'kg',custoUnit:76.50,nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'06/04',hora:'08:30',insumo:'Camarão Rosa',tipo:'entrada',qtd:3,un:'kg',custoUnit:88.00,nf:'NF #4821',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'06/04',hora:'09:15',insumo:'Rúcula',tipo:'entrada',qtd:8,un:'maço',custoUnit:8.00,nf:'NF #4822',resp:'Carlos Mendes',obs:'Fornecedor: Hortifruti São Jorge'},
+  {data:'06/04',hora:'09:15',insumo:'Tomate Cereja',tipo:'entrada',qtd:6,un:'kg',custoUnit:19.50,nf:'NF #4822',resp:'Carlos Mendes',obs:'Fornecedor: Hortifruti São Jorge'},
   {data:'05/04',hora:'19:40',insumo:'Vinho Tinto (cx)',tipo:'saida',qtd:1,un:'cx',nf:'—',resp:'Fernanda Castro',obs:'Consumo serviço jantar — 12 garrafas'},
   {data:'05/04',hora:'14:10',insumo:'Burrata',tipo:'saida',qtd:4,un:'un',nf:'—',resp:'Carlos Mendes',obs:'Consumo almoço'},
-  {data:'05/04',hora:'10:00',insumo:'Mascarpone',tipo:'entrada',qtd:2,un:'kg',nf:'NF #4818',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
-  {data:'05/04',hora:'10:00',insumo:'Burrata',tipo:'entrada',qtd:6,un:'un',nf:'NF #4818',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
+  {data:'05/04',hora:'10:00',insumo:'Mascarpone',tipo:'entrada',qtd:2,un:'kg',custoUnit:49.00,nf:'NF #4818',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
+  {data:'05/04',hora:'10:00',insumo:'Burrata',tipo:'entrada',qtd:6,un:'un',custoUnit:33.00,nf:'NF #4818',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
   {data:'04/04',hora:'20:55',insumo:'Vinho Tinto (cx)',tipo:'saida',qtd:1,un:'cx',nf:'—',resp:'Fernanda Castro',obs:'Consumo serviço jantar'},
   {data:'04/04',hora:'14:30',insumo:'Filé Mignon',tipo:'saida',qtd:2.5,un:'kg',nf:'—',resp:'Carlos Mendes',obs:'Consumo almoço e pré-preparo jantar'},
-  {data:'04/04',hora:'09:00',insumo:'Farinha de Trigo',tipo:'entrada',qtd:10,un:'kg',nf:'NF #4815',resp:'João Mendonça',obs:'Fornecedor: Moinho Ouro'},
+  {data:'04/04',hora:'09:00',insumo:'Farinha de Trigo',tipo:'entrada',qtd:10,un:'kg',custoUnit:5.80,nf:'NF #4815',resp:'João Mendonça',obs:'Fornecedor: Moinho Ouro'},
   {data:'03/04',hora:'21:00',insumo:'Vinho Branco (cx)',tipo:'saida',qtd:1,un:'cx',nf:'—',resp:'Fernanda Castro',obs:'Consumo serviço — 12 garrafas'},
   {data:'03/04',hora:'11:30',insumo:'Chocolate Belga 70%',tipo:'ajuste',qtd:-0.5,un:'kg',nf:'—',resp:'Carlos Mendes',obs:'Ajuste de inventário — perda por validade'},
-  {data:'03/04',hora:'09:30',insumo:'Café Espresso (grão)',tipo:'entrada',qtd:1,un:'kg',nf:'NF #4812',resp:'João Mendonça',obs:'Fornecedor: Torrefação Nobre'},
+  {data:'03/04',hora:'09:30',insumo:'Café Espresso (grão)',tipo:'entrada',qtd:1,un:'kg',custoUnit:86.00,nf:'NF #4812',resp:'João Mendonça',obs:'Fornecedor: Torrefação Nobre'},
   {data:'02/04',hora:'20:30',insumo:'Vinho Branco (cx)',tipo:'saida',qtd:1,un:'cx',nf:'—',resp:'Fernanda Castro',obs:'Consumo serviço jantar'},
-  {data:'02/04',hora:'08:45',insumo:'Costela Bovina',tipo:'entrada',qtd:6,un:'kg',nf:'NF #4810',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
-  {data:'02/04',hora:'08:45',insumo:'Frango (Peito)',tipo:'entrada',qtd:5,un:'kg',nf:'NF #4810',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'02/04',hora:'08:45',insumo:'Costela Bovina',tipo:'entrada',qtd:6,un:'kg',custoUnit:43.00,nf:'NF #4810',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'02/04',hora:'08:45',insumo:'Frango (Peito)',tipo:'entrada',qtd:5,un:'kg',custoUnit:18.50,nf:'NF #4810',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
   {data:'01/04',hora:'19:45',insumo:'Azeite EVO',tipo:'saida',qtd:0.5,un:'L',nf:'—',resp:'Carlos Mendes',obs:'Consumo serviço jantar'},
-  {data:'01/04',hora:'09:00',insumo:'Vinho Tinto (cx)',tipo:'entrada',qtd:2,un:'cx',nf:'NF #4807',resp:'João Mendonça',obs:'Fornecedor: Distribuidora Vinhos & Cia — 24 garrafas'},
+  {data:'01/04',hora:'09:00',insumo:'Vinho Tinto (cx)',tipo:'entrada',qtd:2,un:'cx',custoUnit:245.00,nf:'NF #4807',resp:'João Mendonça',obs:'Fornecedor: Distribuidora Vinhos & Cia — 24 garrafas'},
+  // ── Março ──
+  {data:'28/03',hora:'09:00',insumo:'Filé Mignon',tipo:'entrada',qtd:5,un:'kg',custoUnit:62.00,nf:'NF #4798',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'28/03',hora:'09:00',insumo:'Salmão Fresco',tipo:'entrada',qtd:4,un:'kg',custoUnit:74.00,nf:'NF #4798',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'25/03',hora:'08:30',insumo:'Camarão Rosa',tipo:'entrada',qtd:5,un:'kg',custoUnit:85.00,nf:'NF #4792',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'24/03',hora:'10:00',insumo:'Burrata',tipo:'entrada',qtd:8,un:'un',custoUnit:31.50,nf:'NF #4789',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
+  {data:'24/03',hora:'10:00',insumo:'Mascarpone',tipo:'entrada',qtd:2,un:'kg',custoUnit:47.00,nf:'NF #4789',resp:'João Mendonça',obs:'Fornecedor: Laticínios Bela Vista'},
+  {data:'22/03',hora:'09:00',insumo:'Vinho Tinto (cx)',tipo:'entrada',qtd:3,un:'cx',custoUnit:240.00,nf:'NF #4784',resp:'João Mendonça',obs:'Fornecedor: Distribuidora Vinhos & Cia'},
+  {data:'22/03',hora:'09:00',insumo:'Vinho Branco (cx)',tipo:'entrada',qtd:3,un:'cx',custoUnit:185.00,nf:'NF #4784',resp:'João Mendonça',obs:'Fornecedor: Distribuidora Vinhos & Cia'},
+  {data:'20/03',hora:'08:45',insumo:'Costela Bovina',tipo:'entrada',qtd:8,un:'kg',custoUnit:41.50,nf:'NF #4780',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'18/03',hora:'09:30',insumo:'Café Espresso (grão)',tipo:'entrada',qtd:2,un:'kg',custoUnit:84.00,nf:'NF #4776',resp:'João Mendonça',obs:'Fornecedor: Torrefação Nobre'},
+  {data:'15/03',hora:'09:00',insumo:'Filé Mignon',tipo:'entrada',qtd:6,un:'kg',custoUnit:60.00,nf:'NF #4768',resp:'João Mendonça',obs:'Fornecedor: Frigorífico Centro'},
+  {data:'15/03',hora:'09:00',insumo:'Salmão Fresco',tipo:'entrada',qtd:5,un:'kg',custoUnit:72.00,nf:'NF #4768',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'12/03',hora:'10:00',insumo:'Chocolate Belga 70%',tipo:'entrada',qtd:2,un:'kg',custoUnit:54.00,nf:'NF #4762',resp:'João Mendonça',obs:'Fornecedor: Cacau Import'},
+  {data:'10/03',hora:'08:30',insumo:'Azeite EVO',tipo:'entrada',qtd:4,un:'L',custoUnit:38.00,nf:'NF #4758',resp:'João Mendonça',obs:'Fornecedor: Empório Mediterrâneo'},
+  {data:'08/03',hora:'09:00',insumo:'Camarão Rosa',tipo:'entrada',qtd:4,un:'kg',custoUnit:83.00,nf:'NF #4753',resp:'João Mendonça',obs:'Fornecedor: Peixaria Oceano'},
+  {data:'05/03',hora:'09:15',insumo:'Farinha de Trigo',tipo:'entrada',qtd:15,un:'kg',custoUnit:5.50,nf:'NF #4748',resp:'João Mendonça',obs:'Fornecedor: Moinho Ouro'},
+  {data:'01/03',hora:'09:00',insumo:'Vinho Tinto (cx)',tipo:'entrada',qtd:3,un:'cx',custoUnit:235.00,nf:'NF #4740',resp:'João Mendonça',obs:'Fornecedor: Distribuidora Vinhos & Cia'},
 ];
 
 const FUNCIONARIOS = [
@@ -1127,10 +1166,85 @@ function renderEstoque() {
 }
 
 function showEstoqueTab(tab, btn) {
-  document.getElementById('estoqueTabInsumos').style.display = tab === 'insumos' ? '' : 'none';
+  document.getElementById('estoqueTabInsumos').style.display   = tab === 'insumos'   ? '' : 'none';
   document.getElementById('estoqueTabHistorico').style.display = tab === 'historico' ? '' : 'none';
+  document.getElementById('estoqueTabCustos').style.display    = tab === 'custos'    ? '' : 'none';
   document.querySelectorAll('#estoqueTabs .menu-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  if (tab === 'custos') renderCustoHistorico();
+}
+
+function renderCustoHistorico() {
+  const filtroMes = document.getElementById('custoFiltroMes')?.value || '';
+  const entradas = HISTORICO_ESTOQUE.filter(h =>
+    h.tipo === 'entrada' && h.custoUnit &&
+    (!filtroMes || h.data.endsWith('/' + filtroMes))
+  );
+
+  // ── KPIs ──
+  const totalGasto  = entradas.reduce((s,h) => s + h.qtd * h.custoUnit, 0);
+  const nCompras    = entradas.length;
+  const mediaCompra = nCompras ? totalGasto / nCompras : 0;
+  const maiorItem   = entradas.reduce((mx,h) => {
+    const v = h.qtd * h.custoUnit; return v > (mx ? mx.qtd*mx.custoUnit : 0) ? h : mx;
+  }, null);
+  document.getElementById('custoKpis').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:16px">
+      <div class="kpi-card primary"><div class="kpi-icon">💸</div><div class="kpi-label">Total Compras</div><div class="kpi-value">R$ ${totalGasto.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="kpi-sub">${nCompras} entradas registradas</div></div>
+      <div class="kpi-card gold"><div class="kpi-icon">📊</div><div class="kpi-label">Ticket Médio / NF</div><div class="kpi-value">R$ ${mediaCompra.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="kpi-sub">por linha de compra</div></div>
+      <div class="kpi-card orange"><div class="kpi-icon">🔝</div><div class="kpi-label">Maior Gasto</div><div class="kpi-value">${maiorItem ? 'R$ '+(maiorItem.qtd*maiorItem.custoUnit).toLocaleString('pt-BR',{minimumFractionDigits:2}) : '—'}</div><div class="kpi-sub">${maiorItem ? maiorItem.insumo : '—'}</div></div>
+      <div class="kpi-card blue"><div class="kpi-icon">📦</div><div class="kpi-label">Insumos Comprados</div><div class="kpi-value">${new Set(entradas.map(h=>h.insumo)).size}</div><div class="kpi-sub">tipos diferentes</div></div>
+    </div>`;
+
+  // ── Tabela por insumo ──
+  const porInsumo = {};
+  entradas.forEach(h => {
+    if (!porInsumo[h.insumo]) porInsumo[h.insumo] = {un:h.un, totalQtd:0, totalCusto:0, compras:[]};
+    porInsumo[h.insumo].totalQtd   += h.qtd;
+    porInsumo[h.insumo].totalCusto += h.qtd * h.custoUnit;
+    porInsumo[h.insumo].compras.push({data:h.data, qtd:h.qtd, custoUnit:h.custoUnit});
+  });
+  const itens = Object.entries(porInsumo).sort((a,b) => b[1].totalCusto - a[1].totalCusto);
+  const maxCusto = itens[0]?.[1].totalCusto || 1;
+  document.getElementById('custoTable').innerHTML = `
+    <thead><tr><th>Insumo</th><th>Qtd Comprada</th><th>Custo Médio/Un</th><th>Última Compra</th><th>Total Gasto</th><th>Participação</th></tr></thead>
+    <tbody>${itens.map(([nome,d]) => {
+      const avg  = d.totalCusto / d.totalQtd;
+      const last = d.compras[d.compras.length-1];
+      const pct  = Math.round(d.totalCusto / totalGasto * 100);
+      const barW = Math.round(d.totalCusto / maxCusto * 100);
+      const trend = d.compras.length > 1
+        ? (d.compras[d.compras.length-1].custoUnit > d.compras[0].custoUnit
+            ? '<span style="color:var(--red);font-size:11px">▲ subiu</span>'
+            : d.compras[d.compras.length-1].custoUnit < d.compras[0].custoUnit
+              ? '<span style="color:var(--green);font-size:11px">▼ caiu</span>'
+              : '<span style="color:var(--text-3);font-size:11px">→ estável</span>')
+        : '';
+      return `<tr>
+        <td><strong>${nome}</strong></td>
+        <td>${d.totalQtd.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${d.un}</td>
+        <td>R$ ${avg.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} / ${d.un} ${trend}</td>
+        <td style="font-size:12px;color:var(--text-3)">${last.data} · R$ ${last.custoUnit.toFixed(2).replace('.',',')} / ${d.un}</td>
+        <td><strong>R$ ${d.totalCusto.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong> <span style="font-size:11px;color:var(--text-3)">(${pct}%)</span></td>
+        <td style="width:120px"><div class="stock-bar"><div class="stock-fill stock-ok" style="width:${barW}%;background:var(--primary)"></div></div></td>
+      </tr>`;
+    }).join('')}</tbody>`;
+
+  // ── Tabela evolução preço ──
+  const comVariacao = itens.filter(([,d]) => d.compras.length > 1);
+  document.getElementById('custoPrecoTable').innerHTML = comVariacao.length === 0
+    ? '<tbody><tr><td style="text-align:center;color:var(--text-3);padding:20px">Selecione "Todos os períodos" para ver variação de preço entre compras</td></tr></tbody>'
+    : `<thead><tr><th>Insumo</th>${comVariacao[0][1].compras.map(c=>`<th>${c.data}</th>`).join('')}<th>Variação</th></tr></thead>
+       <tbody>${comVariacao.map(([nome,d]) => {
+         const first = d.compras[0].custoUnit, last = d.compras[d.compras.length-1].custoUnit;
+         const var_pct = ((last-first)/first*100).toFixed(1);
+         const varCor = last > first ? 'var(--red)' : last < first ? 'var(--green)' : 'var(--text-3)';
+         return `<tr>
+           <td><strong>${nome}</strong></td>
+           ${d.compras.map(c=>`<td>R$ ${c.custoUnit.toFixed(2).replace('.',',')}<br><span style="font-size:10px;color:var(--text-3)">${c.qtd} ${d.un}</span></td>`).join('')}
+           <td><strong style="color:${varCor}">${last>first?'+':''}${var_pct}%</strong></td>
+         </tr>`;
+       }).join('')}</tbody>`;
 }
 
 function renderHistoricoEstoque() {
