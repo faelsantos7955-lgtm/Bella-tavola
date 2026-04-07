@@ -1240,34 +1240,43 @@ const MESAS = [
 ];
 
 const PEDIDOS = [
-  { mesa:3, pax:2, status:'Em Preparo', itens:[
-    {nome:'Risoto de Camarão',qtd:2,unit:89},
+  { mesa:3, pax:2, status:'Em Preparo', garcom:'Ana Costa', itens:[
+    {nome:'Risoto de Camarão ao Açafrão',qtd:2,unit:89},
     {nome:'Vinho Tinto Taça',qtd:2,unit:28},
   ]},
-  { mesa:6, pax:4, status:'Entregue', itens:[
-    {nome:'Carpaccio de Filé',qtd:2,unit:42},
-    {nome:'Filé ao Molho Madeira',qtd:2,unit:98},
-    {nome:'Salmão Grelhado',qtd:1,unit:92},
-    {nome:'Vinho Tinto Taça',qtd:3,unit:28},
-  ]},
-  { mesa:10, pax:2, status:'Aguardando', itens:[
-    {nome:'Bruschetta ao Tomate',qtd:1,unit:28},
-    {nome:'Gnocchi ao Gorgonzola',qtd:2,unit:62},
-    {nome:'Água Mineral',qtd:2,unit:8},
-  ]},
-  { mesa:12, pax:6, status:'Em Preparo', itens:[
-    {nome:'Burrata com Rúcula',qtd:2,unit:38},
-    {nome:'Costela Bovina 12h',qtd:3,unit:87},
-    {nome:'Penne all\'Arrabbiata',qtd:2,unit:52},
-    {nome:'Sorvete Artesanal',qtd:3,unit:22},
+  { mesa:6, pax:4, status:'Entregue', garcom:'Bruno Alves', itens:[
+    {nome:'Carpaccio de Filé Mignon',qtd:2,unit:42},
+    {nome:'Filé Mignon ao Molho Madeira',qtd:2,unit:98},
+    {nome:'Salmão Grelhado com Alcaparras',qtd:1,unit:92},
     {nome:'Vinho Tinto Taça',qtd:4,unit:28},
+    {nome:'Tiramisù Clássico',qtd:2,unit:28},
+  ]},
+  { mesa:10, pax:2, status:'Aguardando', garcom:'Ana Costa', itens:[
+    {nome:'Bruschetta ao Tomate',qtd:1,unit:28},
+    {nome:'Gnocchi ao Gorgonzola e Nozes',qtd:2,unit:62},
+    {nome:'Água Mineral (500ml)',qtd:2,unit:8},
+  ]},
+  { mesa:12, pax:6, status:'Em Preparo', garcom:'Juliana Rocha', itens:[
+    {nome:'Burrata com Rúcula',qtd:2,unit:38},
+    {nome:'Costela Bovina Assada 12h',qtd:3,unit:87},
+    {nome:'Penne all\'Arrabbiata',qtd:2,unit:52},
+    {nome:'Sorvete Artesanal (3 bolas)',qtd:3,unit:22},
+    {nome:'Vinho Tinto Taça',qtd:5,unit:28},
     {nome:'Refrigerante',qtd:2,unit:12},
   ]},
-  { mesa:13, pax:3, status:'Entregue', itens:[
+  { mesa:13, pax:3, status:'Entregue', garcom:'Bruno Alves', itens:[
     {nome:'Polvo Grelhado ao Azeite',qtd:1,unit:52},
-    {nome:'Tagliatelle al Ragù',qtd:2,unit:68},
+    {nome:'Tagliatelle al Ragù Bolognese',qtd:2,unit:68},
     {nome:'Tiramisù Clássico',qtd:2,unit:28},
     {nome:'Espresso',qtd:3,unit:10},
+  ]},
+  { mesa:18, pax:4, status:'Entregue', garcom:'Juliana Rocha', itens:[
+    {nome:'Filé Mignon ao Molho Madeira',qtd:3,unit:98},
+    {nome:'Salmão Grelhado com Alcaparras',qtd:1,unit:92},
+    {nome:'Burrata com Rúcula',qtd:2,unit:38},
+    {nome:'Vinho Tinto Taça',qtd:8,unit:28},
+    {nome:'Fondant de Chocolate Belga',qtd:3,unit:26},
+    {nome:'Espresso',qtd:4,unit:10},
   ]},
 ];
 
@@ -2323,6 +2332,15 @@ function initMesasTimers() {
       m.inicioOcupacao = parseTempoToTs(m.tempo);
     }
   });
+  // Sincroniza valor do card com o total real dos itens do PEDIDO
+  PEDIDOS.forEach(p => {
+    const mesa = MESAS.find(m => m.num === p.mesa);
+    if (mesa) {
+      const total = p.itens.reduce((s,i) => s + i.qtd * i.unit, 0);
+      mesa.valor = fmtMoeda(total);
+      mesa.pax   = p.pax;
+    }
+  });
 }
 
 function tickMesas() {
@@ -2767,6 +2785,9 @@ function openPDV(mesaNum) {
     FUNCIONARIOS
       .filter(f => ['Garçom','Garçonete'].includes(f.cargo) && f.presente)
       .map(f => `<option value="${f.nome}">${f.nome}</option>`).join('');
+  // Pré-seleciona garçom se pedido já tem um
+  const existingGarcom = PEDIDOS.find(p => p.mesa === mesaNum)?.garcom;
+  if (existingGarcom) sel.value = existingGarcom;
 
   document.getElementById('pdvObs').value = '';
   document.getElementById('pdvPayOverlay').style.display = 'none';
