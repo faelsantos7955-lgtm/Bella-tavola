@@ -852,6 +852,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
           <button class="pay-opt" onclick="pdvSelectPay(this,'Débito')">💳 Débito</button>
           <button class="pay-opt" onclick="pdvSelectPay(this,'Dinheiro')">💵 Dinheiro</button>
         </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gold-light);border-radius:10px;margin-bottom:10px;cursor:pointer" onclick="document.getElementById('pdvGorjeta').click()">
+          <input type="checkbox" id="pdvGorjeta" onchange="pdvUpdateGorjeta()" style="width:17px;height:17px;cursor:pointer;accent-color:var(--gold)">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--text)">Incluir 10% de gorjeta</div>
+            <div style="font-size:11px;color:var(--text-3)">Sugerida — opcional</div>
+          </div>
+          <span id="pdvGorjetaValor" style="font-size:13px;font-weight:800;color:var(--gold)"></span>
+        </div>
         <button class="pdv-pay-confirm" onclick="pdvConfirmarPagamento()">✓ Confirmar Pagamento</button>
         <button class="pdv-pay-cancel" onclick="document.getElementById('pdvPayOverlay').style.display='none'">Voltar</button>
       </div>
@@ -2602,13 +2610,15 @@ function confirmarFechamento() {
 // ═══════════════════════════════════════════════════════
 // FEATURE 4 — RECIBO
 // ═══════════════════════════════════════════════════════
-function mostrarRecibo(mesaNum, itens, subtotal, descPct, total, forma, garcom) {
-  const now = new Date();
-  const descValor = subtotal - total;
+function mostrarRecibo(mesaNum, itens, subtotal, descPct, gorjetaValor, total, forma, garcom) {
+  const now      = new Date();
+  const descValor = subtotal * descPct / 100;
+  const liquido   = subtotal - descValor;
+
   const linhas = itens.map(i =>
-    `<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:12px">
-      <span>${i.qtd}x ${i.nome}</span>
-      <span>${fmtMoeda(i.preco*i.qtd)}</span>
+    `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px">
+      <span style="flex:1;padding-right:8px">${i.qtd}× ${i.nome}</span>
+      <span style="font-weight:600;white-space:nowrap">${fmtMoeda(i.preco * i.qtd)}</span>
     </div>`).join('');
 
   const html = `
@@ -2617,20 +2627,19 @@ function mostrarRecibo(mesaNum, itens, subtotal, descPct, total, forma, garcom) 
       <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8C7E72;margin-top:2px">Ristorante Italiano</div>
     </div>
     <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8C7E72;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8C7E72;margin-bottom:4px">
       <span>Mesa ${mesaNum}</span>
       <span>${now.toLocaleDateString('pt-BR')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span>
     </div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8C7E72;margin-bottom:10px">
-      <span>Garçom(ete): ${garcom}</span>
-    </div>
+    <div style="font-size:12px;color:#8C7E72;margin-bottom:10px">Garçom(ete): <strong style="color:#4A3F35">${garcom}</strong></div>
     <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
-    ${linhas}
+    ${linhas.length ? linhas : '<div style="font-size:12px;color:#8C7E72;text-align:center;padding:4px 0">—</div>'}
     <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
     <div style="display:flex;justify-content:space-between;font-size:13px;color:#8C7E72"><span>Subtotal</span><span>${fmtMoeda(subtotal)}</span></div>
-    ${descPct>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:#C0392B"><span>Desconto (${descPct}%)</span><span>- ${fmtMoeda(descValor)}</span></div>`:''}
-    <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:900;color:#B5451B;margin-top:6px"><span>TOTAL</span><span>${fmtMoeda(total)}</span></div>
-    <div style="margin-top:8px;padding:8px 12px;background:#F5F2EE;border-radius:8px;text-align:center;font-size:13px;font-weight:700;color:#2D8653">${forma}</div>
+    ${descPct > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:#C0392B"><span>Desconto (${descPct}%)</span><span>− ${fmtMoeda(descValor)}</span></div>` : ''}
+    ${gorjetaValor > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:#C9963A"><span>Gorjeta (10%)</span><span>${fmtMoeda(gorjetaValor)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:#B5451B;margin-top:8px;padding-top:8px;border-top:2px solid #EAE6E0"><span>TOTAL</span><span>${fmtMoeda(total)}</span></div>
+    <div style="margin-top:10px;padding:8px 12px;background:#F5F2EE;border-radius:8px;text-align:center;font-size:13px;font-weight:700;color:#2D8653">${forma}</div>
     <div style="border-top:1px dashed #ccc;margin:12px 0"></div>
     <div style="text-align:center;font-size:11px;color:#8C7E72;line-height:1.6">Obrigado pela visita!<br>Volte sempre · Bella Tavola</div>`;
 
@@ -3056,8 +3065,19 @@ function pdvFecharConta() {
   document.getElementById('pdvPaySub').textContent =
     `Mesa ${pdvCurMesa.num} · ${pdvPedido.reduce((s,i)=>s+i.qtd,0)} itens`;
   pdvPaySel = '';
+  // reset gorjeta
+  const gEl = document.getElementById('pdvGorjeta');
+  if (gEl) { gEl.checked = false; document.getElementById('pdvGorjetaValor').textContent = fmtMoeda(total * 0.10); }
   document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('sel'));
   document.getElementById('pdvPayOverlay').style.display = 'flex';
+}
+
+function pdvUpdateGorjeta() {
+  const total    = pdvGetTotal();
+  const gorjeta  = document.getElementById('pdvGorjeta').checked;
+  const comGorjeta = gorjeta ? total * 1.10 : total;
+  document.getElementById('pdvPayTotal').textContent    = fmtMoeda(comGorjeta);
+  document.getElementById('pdvGorjetaValor').textContent = fmtMoeda(total * 0.10);
 }
 
 function pdvSelectPay(btn, forma) {
@@ -3068,23 +3088,28 @@ function pdvSelectPay(btn, forma) {
 
 function pdvConfirmarPagamento() {
   if (!pdvPaySel) { showToast('⚠️ Selecione a forma de pagamento'); return; }
-  const garcom  = document.getElementById('pdvGarcom').value || FUNCIONARIOS.find(f=>f.presente&&f.cargo==='Garçonete')?.nome || 'Ana Costa';
-  const total   = pdvGetTotal();
-  const mesaNum = pdvCurMesa.num;
-  const now     = new Date();
-  const dataStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
-  const horaStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const garcom   = document.getElementById('pdvGarcom').value || FUNCIONARIOS.find(f=>f.presente&&f.cargo==='Garçonete')?.nome || 'Ana Costa';
+  const mesaNum  = pdvCurMesa.num;
+  const now      = new Date();
+  const dataStr  = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
+  const horaStr  = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
-  const subtotal  = pdvGetSubtotal();
-  const descPct   = pdvGetDescPct();
-  const descValor = subtotal * descPct / 100;
+  const subtotal   = pdvGetSubtotal();
+  const descPct    = pdvGetDescPct();
+  const descValor  = subtotal * descPct / 100;
+  const gorjetaAtiva = document.getElementById('pdvGorjeta')?.checked || false;
+  const gorjetaValor = gorjetaAtiva ? (subtotal - descValor) * 0.10 : 0;
+  const total        = (subtotal - descValor) + gorjetaValor;
+
+  // Salva cópia dos itens ANTES de closePDV() limpar pdvPedido
+  const itensFechamento = pdvPedido.map(i => ({...i}));
 
   // Adiciona à comanda
   COMANDAS.unshift({
     hora: `${String(now.getHours()).padStart(2,'0')}h${String(now.getMinutes()).padStart(2,'0')}`,
     mesa: mesaNum, pax: pdvCurMesa.pax || 2,
     itens: pdvPedido.reduce((s,i)=>s+i.qtd,0),
-    valor: subtotal, desconto: descValor, forma: pdvPaySel, garcom,
+    valor: subtotal, desconto: descValor, gorjeta: gorjetaValor, forma: pdvPaySel, garcom,
   });
 
   // Deduz estoque via ficha técnica
@@ -3124,8 +3149,8 @@ function pdvConfirmarPagamento() {
   document.getElementById('pdvPayOverlay').style.display = 'none';
   closePDV();
 
-  // Exibe recibo
-  mostrarRecibo(mesaNum, pdvPedido, subtotal, descPct, total, pdvPaySel, garcom);
+  // Exibe recibo com cópia salva antes do closePDV
+  mostrarRecibo(mesaNum, itensFechamento, subtotal, descPct, gorjetaValor, total, pdvPaySel, garcom);
 }
 </script>
 </body>
