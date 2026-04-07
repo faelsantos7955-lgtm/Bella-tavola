@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bella Tavola — Sistema de Gestão</title>
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  Bella Tavola — Sistema de Gestão para Restaurantes  ║
+  ║  Desenvolvido por: Rafael Santos                     ║
+  ║  © 2025 Rafael Santos. Todos os direitos reservados. ║
+  ║  Proibida reprodução ou distribuição sem autorização.║
+  ╚══════════════════════════════════════════════════════╝
+-->
+<meta name="author" content="Rafael Santos">
+<meta name="copyright" content="© 2025 Rafael Santos. Todos os direitos reservados.">
+<meta name="description" content="Sistema de gestão para restaurantes — Bella Tavola. Desenvolvido por Rafael Santos.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -326,6 +337,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <span class="nav-icon">🍽️</span> Mesas & Pedidos
   </div>
   <div class="sidebar-section-label">Operação</div>
+  <div class="nav-item" onclick="showSection('reservas',this)">
+    <span class="nav-icon">📅</span> Reservas
+    <span id="reservasBadge" style="margin-left:auto;background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px"></span>
+  </div>
   <div class="nav-item" onclick="showSection('cardapio',this)">
     <span class="nav-icon">📋</span> Cardápio
   </div>
@@ -350,6 +365,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
         <div class="user-name">João Mendonça</div>
         <div class="user-role">Gerente Geral</div>
       </div>
+    </div>
+    <div style="margin-top:10px;font-size:9px;color:rgba(255,255,255,.2);text-align:center;letter-spacing:.5px">
+      Dev by Rafael Santos · © 2025
     </div>
   </div>
 </div>
@@ -757,9 +775,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
 
 <!-- ═══ CAIXA ═══ -->
 <div class="section-panel" id="sec-caixa">
-  <div class="page-header">
-    <h1>Caixa</h1>
-    <p>Resumo financeiro do dia e histórico de fechamentos</p>
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+    <div>
+      <h1>Caixa</h1>
+      <p>Resumo financeiro do dia e histórico de fechamentos</p>
+    </div>
+    <button onclick="openFechamentoCaixa()" style="flex-shrink:0;padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">⬛ Fechar Caixa</button>
   </div>
 
   <div class="kpi-grid mb20">
@@ -962,10 +983,135 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
   </div>
 </div>
 
+<!-- ═══ RESERVAS ═══ -->
+<div class="section-panel" id="sec-reservas">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+    <div>
+      <h1>Reservas</h1>
+      <p>Gestão de reservas do dia — clique em uma reserva para confirmar chegada</p>
+    </div>
+    <button onclick="openNovaReserva()" style="padding:9px 18px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">+ Nova Reserva</button>
+  </div>
+  <div class="kpi-grid mb20" id="reservasKpis"></div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="title-bar"></div>Reservas de Hoje</div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table class="data-table" id="reservasTable"></table>
+    </div>
+  </div>
+</div>
+
 <div class="footer">Bella Tavola · Sistema de Gestão · Dados demonstrativos</div>
 </div><!-- /main -->
 </div><!-- /app-shell -->
 </div><!-- /app -->
+
+<!-- ═══ MODAL NOVA RESERVA ═══ -->
+<div id="novaReservaOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:28px 26px;width:460px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px" id="novaReservaTitulo">📅 Nova Reserva</div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:20px">Preencha os dados do cliente</div>
+    <input type="hidden" id="editReservaId" value="">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1">
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Nome do Cliente *</label>
+        <input id="resNome" type="text" placeholder="ex: João Silva" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Telefone</label>
+        <input id="resTel" type="text" placeholder="(11) 99999-9999" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Horário *</label>
+        <input id="resHora" type="time" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Nº de Pessoas *</label>
+        <input id="resPax" type="number" min="1" max="20" placeholder="ex: 4" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Mesa</label>
+        <select id="resMesa" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Status</label>
+        <select id="resStatus" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)">
+          <option value="confirmada">Confirmada</option>
+          <option value="pendente">Pendente</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Observação</label>
+        <input id="resObs" type="text" placeholder="ex: aniversário, mesa especial, alergia..." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="confirmarNovaReserva()" style="flex:1;padding:12px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">✓ Salvar Reserva</button>
+      <button onclick="document.getElementById('novaReservaOverlay').style.display='none'" style="padding:12px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL FECHAMENTO DE CAIXA ═══ -->
+<div id="fechamentoOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:28px 26px;width:520px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto">
+    <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">⬛ Fechamento de Caixa</div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:20px" id="fechDataHora">—</div>
+    <div id="fechResumo" style="margin-bottom:16px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Dinheiro Físico Contado (R$)</label>
+        <input id="fechDinheiro" type="number" min="0" step="0.01" placeholder="0,00" oninput="fechUpdateDiff()" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Sangria (R$)</label>
+        <input id="fechSangria" type="number" min="0" step="0.01" value="0" placeholder="0,00" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Fundo de Troco Amanhã (R$)</label>
+        <input id="fechFundo" type="number" min="0" step="0.01" value="200" placeholder="200,00" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Responsável pelo Fechamento</label>
+        <select id="fechResp" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+    </div>
+    <div id="fechDiffBox" style="padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px;display:none"></div>
+    <div>
+      <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Observações</label>
+      <textarea id="fechObs" rows="2" placeholder="ocorrências, incidentes, observações do dia..." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;resize:none"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="confirmarFechamento()" style="flex:1;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">⬛ Confirmar Fechamento</button>
+      <button onclick="document.getElementById('fechamentoOverlay').style.display='none'" style="padding:12px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RECIBO ═══ -->
+<div id="reciboOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;width:340px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden">
+    <div id="reciboConteudo" style="padding:28px 24px;font-family:'Inter',sans-serif"></div>
+    <div style="padding:16px 24px;border-top:1px solid #eee;display:flex;gap:8px" id="reciboBotoes">
+      <button onclick="window.print()" style="flex:1;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ Imprimir</button>
+      <button onclick="fecharRecibo()" style="flex:1;padding:10px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  body > *:not(#printRecibo) { display: none !important; }
+  #printRecibo { display: block !important; font-family: 'Courier New', monospace; font-size: 12px; max-width: 300px; margin: 0 auto; }
+  #printRecibo .pr-logo { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 4px; }
+  #printRecibo .pr-sep  { border-top: 1px dashed #000; margin: 6px 0; }
+  #printRecibo .pr-row  { display: flex; justify-content: space-between; margin: 2px 0; }
+  #printRecibo .pr-total{ font-weight: bold; font-size: 14px; }
+}
+</style>
+<div id="printRecibo" style="display:none"></div>
 
 <script>
 // ═══════════════════════════════════════════════════════
@@ -1148,6 +1294,14 @@ const ESCALA = [
   ['Jantar','Jantar','Jantar','Jantar','Jantar','Folga','Jantar'],
 ];
 
+const RESERVAS = [
+  {id:1,nome:'Carlos Mendonça',tel:'(11) 98765-4321',hora:'19:30',pax:4,mesa:5,obs:'Cliente frequente — mesa próxima à janela',status:'confirmada'},
+  {id:2,nome:'Ana Paula Ferreira',tel:'(11) 91234-5678',hora:'20:00',pax:5,mesa:15,obs:'Aniversário de casamento — decoração especial',status:'confirmada'},
+  {id:3,nome:'Roberto Nascimento',tel:'(11) 97654-3210',hora:'21:00',pax:2,mesa:7,obs:'',status:'pendente'},
+  {id:4,nome:'Família Souza',tel:'(11) 99876-5432',hora:'21:30',pax:6,mesa:11,obs:'Mesa grande — chegam com crianças',status:'confirmada'},
+];
+let proximoReservaId = 5;
+
 const PAGAMENTOS = [
   {forma:'Cartão de Crédito',valor:2431.00,pct:50,cor:'#B5451B'},
   {forma:'PIX',valor:1215.50,pct:25,cor:'#2D8653'},
@@ -1260,7 +1414,7 @@ function renderMesasResume() {
     <div class="mesa-card ${m.status}" onclick="openPDV(${m.num})">
       <div class="mesa-num">${m.num}</div>
       <div class="mesa-status">${m.status}</div>
-      <div class="mesa-detail">${m.status==='ocupada'?m.tempo:m.status==='reservada'?m.reserva:m.cap+' lugares'}</div>
+      <div class="mesa-detail">${m.status==='ocupada'?(m.tempoLive||m.tempo||''):m.status==='reservada'?m.reserva:m.cap+' lugares'}</div>
     </div>`).join('');
 }
 
@@ -1274,9 +1428,9 @@ function renderMesas() {
       <div class="mesa-num">${m.num}</div>
       <div class="mesa-status">${{livre:'Livre',ocupada:'Ocupada',reservada:'Reservada',conta:'Conta'}[m.status]}</div>
       <div class="mesa-detail">${
-        m.status==='ocupada' ? `${m.pax} pax · ${m.tempo} · ${m.valor}` :
+        m.status==='ocupada' ? `${m.pax} pax · ${m.tempoLive||m.tempo||'agora'} · ${m.valor}` :
         m.status==='reservada' ? m.reserva :
-        m.status==='conta' ? `${m.pax} pax · ${m.tempo} · ${m.valor}` :
+        m.status==='conta' ? `${m.pax} pax · ${m.tempoLive||m.tempo||'agora'} · ${m.valor}` :
         `${m.cap} lugares`
       }</div>
     </div>`).join('');
@@ -1758,12 +1912,345 @@ function initCharts() {
 }
 
 // ═══════════════════════════════════════════════════════
+// FEATURE 1 — TIMER DAS MESAS
+// ═══════════════════════════════════════════════════════
+function parseTempoToTs(tempo) {
+  if (!tempo || tempo === 'agora') return Date.now();
+  const h = tempo.match(/(\d+)h/);
+  const m = tempo.match(/(\d+)min/);
+  const mins = (h ? parseInt(h[1]) * 60 : 0) + (m ? parseInt(m[1]) : 0);
+  return Date.now() - mins * 60000;
+}
+
+function tempoDecorrido(ts) {
+  if (!ts) return '';
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  if (mins < 1)  return 'agora';
+  if (mins < 60) return `${mins}min`;
+  const h = Math.floor(mins / 60), rm = mins % 60;
+  return rm > 0 ? `${h}h${String(rm).padStart(2,'0')}min` : `${h}h`;
+}
+
+function initMesasTimers() {
+  MESAS.forEach(m => {
+    if (['ocupada','conta'].includes(m.status) && m.tempo && !m.inicioOcupacao) {
+      m.inicioOcupacao = parseTempoToTs(m.tempo);
+    }
+  });
+}
+
+function tickMesas() {
+  MESAS.forEach(m => {
+    if (m.inicioOcupacao) m.tempoLive = tempoDecorrido(m.inicioOcupacao);
+  });
+  renderMesas();
+  renderMesasResume();
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 2 — RESERVAS
+// ═══════════════════════════════════════════════════════
+function renderReservas() {
+  const confirmadas = RESERVAS.filter(r => r.status === 'confirmada').length;
+  const pendentes   = RESERVAS.filter(r => r.status === 'pendente').length;
+  const chegaram    = RESERVAS.filter(r => r.status === 'chegou').length;
+  const canceladas  = RESERVAS.filter(r => r.status === 'cancelada').length;
+
+  document.getElementById('reservasKpis').innerHTML = `
+    <div class="kpi-card green"><div class="kpi-icon">✅</div><div class="kpi-label">Confirmadas</div><div class="kpi-value">${confirmadas}</div><div class="kpi-sub">aguardando chegada</div></div>
+    <div class="kpi-card gold"><div class="kpi-icon">⏳</div><div class="kpi-label">Pendentes</div><div class="kpi-value">${pendentes}</div><div class="kpi-sub">aguardando confirmação</div></div>
+    <div class="kpi-card blue"><div class="kpi-icon">🪑</div><div class="kpi-label">Sentadas</div><div class="kpi-value">${chegaram}</div><div class="kpi-sub">já no restaurante</div></div>
+    <div class="kpi-card red"><div class="kpi-icon">✕</div><div class="kpi-label">Canceladas</div><div class="kpi-value">${canceladas}</div><div class="kpi-sub">no dia</div></div>`;
+
+  const ativas = RESERVAS.filter(r => !['cancelada'].includes(r.status))
+    .sort((a,b) => a.hora.localeCompare(b.hora));
+
+  const pillMap = {
+    confirmada: 'pill-green', pendente: 'pill-gold', chegou: 'pill-blue', cancelada: 'pill-gray'
+  };
+  const labelMap = {
+    confirmada: '✓ Confirmada', pendente: '⏳ Pendente', chegou: '🪑 Sentada', cancelada: '✕ Cancelada'
+  };
+
+  document.getElementById('reservasTable').innerHTML = `
+    <thead><tr><th>Horário</th><th>Cliente</th><th>Tel</th><th>Pax</th><th>Mesa</th><th>Obs</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>${ativas.length ? ativas.map(r => `
+      <tr>
+        <td><strong>${r.hora}</strong></td>
+        <td><strong>${r.nome}</strong></td>
+        <td style="font-size:12px;color:var(--text-3)">${r.tel||'—'}</td>
+        <td>${r.pax} pax</td>
+        <td>Mesa ${r.mesa}</td>
+        <td style="font-size:12px;color:var(--text-3);max-width:160px">${r.obs||'—'}</td>
+        <td><span class="pill ${pillMap[r.status]}">${labelMap[r.status]}</span></td>
+        <td style="white-space:nowrap">
+          ${r.status !== 'chegou' && r.status !== 'cancelada' ? `<button onclick="confirmarChegada(${r.id})" style="font-size:11px;padding:4px 8px;background:var(--green);color:#fff;border:none;border-radius:5px;cursor:pointer;font-family:inherit;margin-right:4px">Chegou</button>` : ''}
+          ${r.status !== 'cancelada' && r.status !== 'chegou' ? `<button onclick="editarReserva(${r.id})" style="font-size:11px;padding:4px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;cursor:pointer;font-family:inherit;margin-right:4px">Editar</button>` : ''}
+          ${r.status !== 'cancelada' ? `<button onclick="cancelarReserva(${r.id})" style="font-size:11px;padding:4px 8px;background:var(--red-light);color:var(--red);border:1px solid rgba(192,57,43,.2);border-radius:5px;cursor:pointer;font-family:inherit">Cancelar</button>` : ''}
+        </td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:24px">Nenhuma reserva para hoje</td></tr>'}</tbody>`;
+
+  // badge no sidebar
+  const atv = RESERVAS.filter(r => r.status === 'confirmada' || r.status === 'pendente').length;
+  const b = document.getElementById('reservasBadge');
+  if (b) { b.textContent = atv || ''; b.style.display = atv ? '' : 'none'; }
+}
+
+function openNovaReserva() {
+  document.getElementById('novaReservaTitulo').textContent = '📅 Nova Reserva';
+  document.getElementById('editReservaId').value = '';
+  ['resNome','resTel','resHora','resObs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('resPax').value = '';
+  document.getElementById('resStatus').value = 'confirmada';
+
+  const sel = document.getElementById('resMesa');
+  sel.innerHTML = '<option value="">— Sem mesa definida —</option>' +
+    MESAS.map(m => `<option value="${m.num}" ${['livre','reservada'].includes(m.status)?'':'disabled'}>Mesa ${m.num} (cap. ${m.cap}) ${m.status!=='livre'?'— '+m.status:''}</option>`).join('');
+
+  document.getElementById('novaReservaOverlay').style.display = 'flex';
+}
+
+function editarReserva(id) {
+  const r = RESERVAS.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('novaReservaTitulo').textContent = '✏️ Editar Reserva';
+  document.getElementById('editReservaId').value = id;
+  document.getElementById('resNome').value   = r.nome;
+  document.getElementById('resTel').value    = r.tel || '';
+  document.getElementById('resHora').value   = r.hora;
+  document.getElementById('resPax').value    = r.pax;
+  document.getElementById('resObs').value    = r.obs || '';
+  document.getElementById('resStatus').value = r.status;
+
+  const sel = document.getElementById('resMesa');
+  sel.innerHTML = '<option value="">— Sem mesa definida —</option>' +
+    MESAS.map(m => `<option value="${m.num}" ${['livre','reservada'].includes(m.status)||m.num===r.mesa?'':'disabled'} ${m.num===r.mesa?'selected':''}">Mesa ${m.num} (cap. ${m.cap})</option>`).join('');
+
+  document.getElementById('novaReservaOverlay').style.display = 'flex';
+}
+
+function confirmarNovaReserva() {
+  const nome  = document.getElementById('resNome').value.trim();
+  const hora  = document.getElementById('resHora').value;
+  const pax   = parseInt(document.getElementById('resPax').value);
+  if (!nome) { showToast('⚠️ Informe o nome do cliente'); return; }
+  if (!hora) { showToast('⚠️ Informe o horário'); return; }
+  if (!pax)  { showToast('⚠️ Informe o número de pessoas'); return; }
+
+  const mesa   = parseInt(document.getElementById('resMesa').value) || null;
+  const obs    = document.getElementById('resObs').value.trim();
+  const status = document.getElementById('resStatus').value;
+  const editId = document.getElementById('editReservaId').value;
+
+  if (editId) {
+    const idx = RESERVAS.findIndex(r => r.id === parseInt(editId));
+    if (idx >= 0) Object.assign(RESERVAS[idx], {nome, tel:document.getElementById('resTel').value.trim(), hora, pax, mesa, obs, status});
+  } else {
+    RESERVAS.push({id: proximoReservaId++, nome, tel:document.getElementById('resTel').value.trim(), hora, pax, mesa: mesa||0, obs, status});
+    if (mesa) {
+      const mi = MESAS.findIndex(m => m.num === mesa);
+      if (mi >= 0) { MESAS[mi].status = 'reservada'; MESAS[mi].reserva = `${hora} · ${pax} pax`; }
+    }
+  }
+
+  document.getElementById('novaReservaOverlay').style.display = 'none';
+  renderReservas(); renderMesas(); renderMesasResume();
+  showToast(`✅ Reserva ${editId ? 'atualizada' : 'criada'}: ${nome} às ${hora}`);
+}
+
+function cancelarReserva(id) {
+  const r = RESERVAS.find(x => x.id === id);
+  if (!r) return;
+  r.status = 'cancelada';
+  if (r.mesa) {
+    const mi = MESAS.findIndex(m => m.num === r.mesa);
+    if (mi >= 0 && MESAS[mi].status === 'reservada') MESAS[mi].status = 'livre';
+  }
+  renderReservas(); renderMesas(); renderMesasResume();
+  showToast(`Reserva de ${r.nome} cancelada`);
+}
+
+function confirmarChegada(id) {
+  const r = RESERVAS.find(x => x.id === id);
+  if (!r) return;
+  r.status = 'chegou';
+  renderReservas();
+  if (r.mesa) openPDV(r.mesa);
+  else showToast(`✅ ${r.nome} confirmado — selecione uma mesa para atender`);
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 3 — FECHAMENTO DE CAIXA
+// ═══════════════════════════════════════════════════════
+function openFechamentoCaixa() {
+  const now = new Date();
+  document.getElementById('fechDataHora').textContent =
+    `${now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})} · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const fat    = COMANDAS.reduce((s,c)=>s+c.valor,0);
+  const desc   = COMANDAS.reduce((s,c)=>s+(c.desconto||0),0);
+  const liquid = fat - desc;
+  const din    = COMANDAS.filter(c=>c.forma==='Dinheiro').reduce((s,c)=>s+c.valor,0);
+  const COR    = {PIX:'#2D8653',Crédito:'#B5451B',Débito:'#2471A3',Dinheiro:'#C9963A'};
+  const porForma = {};
+  COMANDAS.forEach(c=>{ if(!porForma[c.forma]) porForma[c.forma]={v:0,q:0}; porForma[c.forma].v+=c.valor; porForma[c.forma].q++; });
+
+  document.getElementById('fechResumo').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="padding:12px;background:var(--primary-light);border-radius:10px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:4px">Receita Bruta</div>
+        <div style="font-size:18px;font-weight:800;color:var(--primary)">${fmtMoeda(fat)}</div>
+      </div>
+      <div style="padding:12px;background:var(--red-light);border-radius:10px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;margin-bottom:4px">Descontos</div>
+        <div style="font-size:18px;font-weight:800;color:var(--red)">${fmtMoeda(desc)}</div>
+      </div>
+      <div style="padding:12px;background:var(--green-light);border-radius:10px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:4px">Receita Líquida</div>
+        <div style="font-size:18px;font-weight:800;color:var(--green)">${fmtMoeda(liquid)}</div>
+      </div>
+    </div>
+    <div style="background:var(--surface-2);border-radius:10px;padding:12px 14px;font-size:12px">
+      ${Object.entries(porForma).map(([f,d])=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span><span style="width:8px;height:8px;border-radius:50%;background:${COR[f]||'#888'};display:inline-block;margin-right:6px"></span>${f} (${d.q}x)</span><strong>${fmtMoeda(d.v)}</strong></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--text-3)"><span>Total em dinheiro esperado</span><strong>${fmtMoeda(din)}</strong></div>
+    </div>`;
+
+  document.getElementById('fechDinheiro').value = din.toFixed(2);
+  document.getElementById('fechSangria').value = '0';
+  document.getElementById('fechFundo').value = '200';
+  document.getElementById('fechObs').value = '';
+  document.getElementById('fechDiffBox').style.display = 'none';
+
+  const rSel = document.getElementById('fechResp');
+  rSel.innerHTML = FUNCIONARIOS.filter(f=>f.presente).map(f=>`<option value="${f.nome}">${f.nome}</option>`).join('');
+
+  document.getElementById('fechamentoOverlay').style.display = 'flex';
+  fechUpdateDiff();
+}
+
+function fechUpdateDiff() {
+  const din    = COMANDAS.filter(c=>c.forma==='Dinheiro').reduce((s,c)=>s+c.valor,0);
+  const contado= parseFloat(document.getElementById('fechDinheiro')?.value)||0;
+  const diff   = contado - din;
+  const box    = document.getElementById('fechDiffBox');
+  if (!box) return;
+  if (Math.abs(diff) < 0.01) {
+    box.textContent = '✓ Caixa conferido — sem diferença';
+    box.style.cssText = 'padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px;background:var(--green-light);color:var(--green)';
+  } else {
+    const tipo = diff > 0 ? 'Sobra' : 'Falta';
+    box.textContent = `⚠️ ${tipo} de ${fmtMoeda(Math.abs(diff))} no caixa físico`;
+    box.style.cssText = `padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px;background:${diff>0?'var(--gold-light)':'var(--red-light)'};color:${diff>0?'var(--gold)':'var(--red)'}`;
+  }
+  box.style.display = 'block';
+}
+
+function confirmarFechamento() {
+  const resp = document.getElementById('fechResp').value;
+  if (!resp) { showToast('⚠️ Selecione o responsável'); return; }
+  const fat    = COMANDAS.reduce((s,c)=>s+c.valor,0);
+  const desc   = COMANDAS.reduce((s,c)=>s+(c.desconto||0),0);
+  const din    = COMANDAS.filter(c=>c.forma==='Dinheiro').reduce((s,c)=>s+c.valor,0);
+  const contado= parseFloat(document.getElementById('fechDinheiro').value)||0;
+  const sangria= parseFloat(document.getElementById('fechSangria').value)||0;
+  const fundo  = parseFloat(document.getElementById('fechFundo').value)||200;
+  const obs    = document.getElementById('fechObs').value;
+  const now    = new Date();
+
+  // Gera relatório de fechamento para impressão
+  const relatorio = `
+    <div style="font-family:'Courier New',monospace;font-size:12px;max-width:300px;margin:0 auto;padding:20px">
+      <div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:4px">BELLA TAVOLA</div>
+      <div style="text-align:center;font-size:11px;margin-bottom:12px">Sistema de Gestão</div>
+      <div style="border-top:1px dashed #000;margin:6px 0"></div>
+      <div style="text-align:center;font-weight:bold;margin:6px 0">RELATÓRIO DE FECHAMENTO</div>
+      <div style="text-align:center;font-size:11px">${now.toLocaleDateString('pt-BR')} · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</div>
+      <div style="border-top:1px dashed #000;margin:8px 0"></div>
+      <div style="display:flex;justify-content:space-between"><span>Receita Bruta</span><span>${fmtMoeda(fat)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Descontos</span><span>- ${fmtMoeda(desc)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold"><span>Receita Líquida</span><span>${fmtMoeda(fat-desc)}</span></div>
+      <div style="border-top:1px dashed #000;margin:8px 0"></div>
+      <div style="display:flex;justify-content:space-between"><span>Dinheiro esperado</span><span>${fmtMoeda(din)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Dinheiro contado</span><span>${fmtMoeda(contado)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;color:${contado>=din?'green':'red'}"><span>Diferença</span><span>${fmtMoeda(contado-din)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Sangria</span><span>${fmtMoeda(sangria)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Fundo de troco</span><span>${fmtMoeda(fundo)}</span></div>
+      <div style="border-top:1px dashed #000;margin:8px 0"></div>
+      <div style="display:flex;justify-content:space-between"><span>Comandas</span><span>${COMANDAS.length}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Responsável</span><span>${resp}</span></div>
+      ${obs?`<div style="margin-top:6px;font-size:11px">Obs: ${obs}</div>`:''}
+      <div style="border-top:1px dashed #000;margin:8px 0"></div>
+      <div style="text-align:center;font-size:10px">Caixa fechado às ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</div>
+    </div>`;
+
+  document.getElementById('printRecibo').innerHTML = relatorio;
+  document.getElementById('fechamentoOverlay').style.display = 'none';
+
+  // Exibe modal de impressão
+  document.getElementById('reciboConteudo').innerHTML = relatorio;
+  document.getElementById('reciboBotoes').innerHTML = `
+    <button onclick="window.print()" style="flex:1;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ Imprimir</button>
+    <button onclick="fecharRecibo()" style="flex:1;padding:10px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>`;
+  document.getElementById('reciboOverlay').style.display = 'flex';
+  showToast(`✅ Caixa fechado por ${resp} — ${fmtMoeda(fat-desc)} líquido`);
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 4 — RECIBO
+// ═══════════════════════════════════════════════════════
+function mostrarRecibo(mesaNum, itens, subtotal, descPct, total, forma, garcom) {
+  const now = new Date();
+  const descValor = subtotal - total;
+  const linhas = itens.map(i =>
+    `<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:12px">
+      <span>${i.qtd}x ${i.nome}</span>
+      <span>${fmtMoeda(i.preco*i.qtd)}</span>
+    </div>`).join('');
+
+  const html = `
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:22px;font-weight:900;color:#B5451B;font-style:italic">Bella <span style="color:#C9963A;font-weight:400">Tavola</span></div>
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8C7E72;margin-top:2px">Ristorante Italiano</div>
+    </div>
+    <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8C7E72;margin-bottom:8px">
+      <span>Mesa ${mesaNum}</span>
+      <span>${now.toLocaleDateString('pt-BR')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8C7E72;margin-bottom:10px">
+      <span>Garçom(ete): ${garcom}</span>
+    </div>
+    <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
+    ${linhas}
+    <div style="border-top:1px dashed #ccc;margin:10px 0"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#8C7E72"><span>Subtotal</span><span>${fmtMoeda(subtotal)}</span></div>
+    ${descPct>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:#C0392B"><span>Desconto (${descPct}%)</span><span>- ${fmtMoeda(descValor)}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:900;color:#B5451B;margin-top:6px"><span>TOTAL</span><span>${fmtMoeda(total)}</span></div>
+    <div style="margin-top:8px;padding:8px 12px;background:#F5F2EE;border-radius:8px;text-align:center;font-size:13px;font-weight:700;color:#2D8653">${forma}</div>
+    <div style="border-top:1px dashed #ccc;margin:12px 0"></div>
+    <div style="text-align:center;font-size:11px;color:#8C7E72;line-height:1.6">Obrigado pela visita!<br>Volte sempre · Bella Tavola</div>`;
+
+  document.getElementById('printRecibo').innerHTML = html;
+  document.getElementById('reciboConteudo').innerHTML = html;
+  document.getElementById('reciboBotoes').innerHTML = `
+    <button onclick="window.print()" style="flex:1;padding:10px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ Imprimir</button>
+    <button onclick="fecharRecibo()" style="flex:1;padding:10px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>`;
+  document.getElementById('reciboOverlay').style.display = 'flex';
+}
+
+function fecharRecibo() {
+  document.getElementById('reciboOverlay').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════
 function initApp() {
   startClock();
+  initMesasTimers();
   syncCardapioStatus();
   renderVisaoGeralKPIs();
+  renderReservas();
   renderMesasResume();
   renderMesas();
   renderPedidos();
@@ -1773,6 +2260,7 @@ function initApp() {
   renderFuncionarios();
   renderRelatorios();
   setTimeout(initCharts, 100);
+  setInterval(tickMesas, 60000);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -2138,7 +2626,7 @@ function pdvEnviarCozinha() {
   else PEDIDOS.push(pedidoData);
 
   if (mesaIdx >= 0) {
-    Object.assign(MESAS[mesaIdx], {status:'ocupada', pax:2, tempo:'agora', valor:fmtMoeda(total)});
+    Object.assign(MESAS[mesaIdx], {status:'ocupada', pax:2, tempo:'agora', valor:fmtMoeda(total), inicioOcupacao:Date.now()});
   }
 
   showToast(`🍳 Pedido da Mesa ${mesaNum} enviado para a cozinha!`);
@@ -2206,18 +2694,22 @@ function pdvConfirmarPagamento() {
   const mesaIdx = MESAS.findIndex(m => m.num === mesaNum);
   if (mesaIdx >= 0) {
     MESAS[mesaIdx].status = 'livre';
-    delete MESAS[mesaIdx].pax; delete MESAS[mesaIdx].tempo; delete MESAS[mesaIdx].valor;
+    delete MESAS[mesaIdx].pax; delete MESAS[mesaIdx].tempo;
+    delete MESAS[mesaIdx].valor; delete MESAS[mesaIdx].inicioOcupacao; delete MESAS[mesaIdx].tempoLive;
   }
   const pedIdx = PEDIDOS.findIndex(p => p.mesa === mesaNum);
   if (pedIdx >= 0) PEDIDOS.splice(pedIdx, 1);
 
   // Re-renderiza tudo
   renderMesas(); renderPedidos(); renderMesasResume();
-  renderCaixa(); renderEstoque(); renderVisaoGeralKPIs();
+  renderCaixa(); renderEstoque(); renderVisaoGeralKPIs(); syncCardapioStatus();
 
   showToast(`✅ Conta fechada! ${fmtMoeda(total)} · Mesa ${mesaNum} liberada`);
   document.getElementById('pdvPayOverlay').style.display = 'none';
   closePDV();
+
+  // Exibe recibo
+  mostrarRecibo(mesaNum, pdvPedido, subtotal, descPct, total, pdvPaySel, garcom);
 }
 </script>
 </body>
