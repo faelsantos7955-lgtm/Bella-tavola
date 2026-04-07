@@ -221,6 +221,64 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
 .color-primary{color:var(--primary)}
 .color-green{color:var(--green)}
 .color-red{color:var(--red)}
+
+/* ══ PDV ══════════════════════════════════════════════ */
+.pdv-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none}
+.pdv-overlay.open{display:flex}
+.pdv-wrap{display:flex;width:100%;height:100%;background:var(--bg);position:relative}
+.pdv-left{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+.pdv-right{width:330px;flex-shrink:0;display:flex;flex-direction:column;background:var(--surface)}
+.pdv-bar{background:var(--primary);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.pdv-bar-title{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}
+.pdv-mesa-badge{background:rgba(255,255,255,.22);padding:2px 12px;border-radius:6px;font-size:13px}
+.pdv-close-btn{background:rgba(255,255,255,.18);border:none;color:#fff;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
+.pdv-cat-bar{display:flex;gap:6px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+.pdv-cat-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;background:var(--surface);color:var(--text-3);font-family:inherit;transition:.12s}
+.pdv-cat-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pdv-items-grid{flex:1;overflow-y:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;align-content:start}
+.pdv-item-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.15s;user-select:none}
+.pdv-item-card:hover{border-color:var(--primary);box-shadow:0 2px 10px rgba(181,69,27,.12);transform:translateY(-1px)}
+.pdv-item-card.unavail{opacity:.4;cursor:not-allowed;pointer-events:none}
+.pdv-item-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;line-height:1.35}
+.pdv-item-preco{font-size:16px;font-weight:800;color:var(--primary)}
+.pdv-item-cat{font-size:10px;color:var(--text-3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.pdv-order-head{padding:13px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.pdv-order-htitle{font-size:14px;font-weight:700;color:var(--text)}
+.pdv-order-hmeta{font-size:11px;color:var(--text-3);margin-top:2px}
+.pdv-order-list{flex:1;overflow-y:auto}
+.pdv-order-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:130px;color:var(--text-3);font-size:12px;gap:5px}
+.pdv-oi{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border-2)}
+.pdv-oi-name{flex:1;font-size:12px;font-weight:600;color:var(--text)}
+.pdv-oi-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+.pdv-qty-wrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.pdv-qbtn{width:24px;height:24px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface-2);cursor:pointer;font-size:13px;font-weight:700;line-height:1;color:var(--text);display:flex;align-items:center;justify-content:center;transition:.1s}
+.pdv-qbtn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.pdv-qnum{font-size:13px;font-weight:700;min-width:18px;text-align:center}
+.pdv-oi-price{font-size:12px;font-weight:700;color:var(--text-2);min-width:52px;text-align:right}
+.pdv-order-foot{padding:14px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface-2)}
+.pdv-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.pdv-total-lbl{font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.04em}
+.pdv-total-val{font-size:24px;font-weight:900;color:var(--primary)}
+.pdv-input{width:100%;padding:7px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;color:var(--text);background:var(--surface);margin-bottom:7px}
+.pdv-input:focus{outline:none;border-color:var(--primary)}
+.pdv-action-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pdv-btn{padding:10px 8px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;line-height:1.4;text-align:center}
+.pdv-btn-coz{background:var(--gold);color:#fff}
+.pdv-btn-coz:hover{background:#a87a1a}
+.pdv-btn-fechar{background:var(--primary);color:#fff}
+.pdv-btn-fechar:hover{background:var(--primary-dark)}
+.pdv-pay-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+.pdv-pay-card{background:#fff;border-radius:18px;padding:28px 24px;width:350px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pdv-pay-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:3px}
+.pdv-pay-sub{font-size:12px;color:var(--text-3);margin-bottom:10px}
+.pdv-pay-total{font-size:30px;font-weight:900;color:var(--primary);margin-bottom:16px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.pay-opt{padding:12px 8px;border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;background:var(--surface-2);transition:.15s;color:var(--text-2)}
+.pay-opt:hover,.pay-opt.sel{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.pdv-pay-confirm{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.pdv-pay-cancel{width:100%;padding:7px;background:none;border:none;font-size:12px;color:var(--text-3);cursor:pointer;margin-top:5px;font-family:inherit}
+.bt-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:#1C1208;color:#fff;padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:9999;transition:.35s;opacity:0;pointer-events:none;white-space:nowrap}
+.bt-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
 </head>
 <body>
@@ -310,37 +368,34 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <div class="kpi-card primary">
       <div class="kpi-icon">💵</div>
       <div class="kpi-label">Faturamento Hoje</div>
-      <div class="kpi-value">R$ 4.862</div>
-      <div class="kpi-sub">meta: R$ 5.000</div>
-      <span class="kpi-badge badge-dn">▼ 2,8% vs meta</span>
+      <div class="kpi-value" id="kpiFatVal">—</div>
+      <div class="kpi-sub" id="kpiFatSub">—</div>
+      <span class="kpi-badge" id="kpiFatBadge"></span>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-icon">🧾</div>
       <div class="kpi-label">Ticket Médio</div>
-      <div class="kpi-value">R$ 148,50</div>
-      <div class="kpi-sub">23 coberturas</div>
-      <span class="kpi-badge badge-up">▲ 12% vs semana</span>
+      <div class="kpi-value" id="kpiTicketVal">—</div>
+      <div class="kpi-sub" id="kpiTicketSub">—</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-icon">🪑</div>
       <div class="kpi-label">Mesas Ocupadas</div>
-      <div class="kpi-value">6 / 20</div>
-      <div class="kpi-sub">30% de ocupação</div>
-      <span class="kpi-badge badge-neu">2 reservas ativas</span>
+      <div class="kpi-value" id="kpiMesasVal">—</div>
+      <div class="kpi-sub" id="kpiMesasSub">—</div>
+      <span class="kpi-badge" id="kpiMesasBadge"></span>
     </div>
     <div class="kpi-card orange">
       <div class="kpi-icon">🔔</div>
       <div class="kpi-label">Pedidos em Aberto</div>
-      <div class="kpi-value">5</div>
-      <div class="kpi-sub">em preparo/entrega</div>
-      <span class="kpi-badge badge-neu">↗ 3 na cozinha</span>
+      <div class="kpi-value" id="kpiPedidosVal">—</div>
+      <div class="kpi-sub" id="kpiPedidosSub">—</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-icon">👤</div>
-      <div class="kpi-label">Coberturas</div>
-      <div class="kpi-value">23</div>
-      <div class="kpi-sub">pax atendidos hoje</div>
-      <span class="kpi-badge badge-up">▲ 8% vs ontem</span>
+      <div class="kpi-label">Coberturas Hoje</div>
+      <div class="kpi-value" id="kpiCobertVal">—</div>
+      <div class="kpi-sub" id="kpiCobertSub">—</div>
     </div>
   </div>
 
@@ -473,26 +528,26 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <div class="kpi-card green">
       <div class="kpi-icon">📦</div>
       <div class="kpi-label">Insumos OK</div>
-      <div class="kpi-value">9</div>
+      <div class="kpi-value" id="kpiEstOk">—</div>
       <div class="kpi-sub">acima do mínimo</div>
     </div>
     <div class="kpi-card orange">
       <div class="kpi-icon">⚠️</div>
       <div class="kpi-label">Atenção</div>
-      <div class="kpi-value">3</div>
+      <div class="kpi-value" id="kpiEstAtencao">—</div>
       <div class="kpi-sub">próximo ao mínimo</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-icon">🚨</div>
       <div class="kpi-label">Crítico</div>
-      <div class="kpi-value">3</div>
+      <div class="kpi-value" id="kpiEstCritico">—</div>
       <div class="kpi-sub">abaixo do mínimo</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-icon">🔄</div>
       <div class="kpi-label">Última Entrada</div>
-      <div class="kpi-value">Hoje</div>
-      <div class="kpi-sub">08:30 — NF #4821</div>
+      <div class="kpi-value" id="kpiEstUltData">—</div>
+      <div class="kpi-sub" id="kpiEstUltSub">—</div>
     </div>
   </div>
 
@@ -501,10 +556,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
   <div class="card">
     <div class="card-header">
       <div class="card-title"><div class="title-bar"></div>Controle de Insumos</div>
-      <div class="menu-tabs" id="estoqueTabs" style="margin:0">
-        <button class="menu-tab active" onclick="showEstoqueTab('insumos',this)">📦 Insumos</button>
-        <button class="menu-tab" onclick="showEstoqueTab('historico',this)">🕐 Histórico</button>
-        <button class="menu-tab" onclick="showEstoqueTab('custos',this)">💰 Custos</button>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="menu-tabs" id="estoqueTabs" style="margin:0">
+          <button class="menu-tab active" onclick="showEstoqueTab('insumos',this)">📦 Insumos</button>
+          <button class="menu-tab" onclick="showEstoqueTab('historico',this)">🕐 Histórico</button>
+          <button class="menu-tab" onclick="showEstoqueTab('custos',this)">💰 Custos</button>
+        </div>
+        <button onclick="openEntradaModal()" style="padding:7px 14px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">+ Registrar Entrada</button>
+        <button onclick="openAjusteModal(null)" style="padding:7px 14px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">✏️ Ajuste Manual</button>
       </div>
     </div>
     <div class="card-body" style="padding:0" id="estoqueTabInsumos">
@@ -550,6 +609,152 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
   </div>
 </div>
 
+<!-- ═══ MODAL ENTRADA ESTOQUE ═══ -->
+<div id="entradaOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:28px 26px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto">
+    <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">📥 Registrar Entrada de Estoque</div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:20px">Entrada de mercadoria com nota fiscal</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1">
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Insumo *</label>
+        <select id="entInsumo" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Quantidade *</label>
+        <input id="entQtd" type="number" min="0.01" step="0.01" placeholder="ex: 5" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Custo Unitário (R$) *</label>
+        <input id="entCusto" type="number" min="0" step="0.01" placeholder="ex: 65.00" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Número da NF *</label>
+        <input id="entNF" type="text" placeholder="ex: NF #4825" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Fornecedor</label>
+        <input id="entFornecedor" type="text" placeholder="ex: Frigorífico Centro" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Responsável *</label>
+        <select id="entResp" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Observação</label>
+        <input id="entObs" type="text" placeholder="informações adicionais" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+    </div>
+    <div id="entTotalPreview" style="margin-top:14px;padding:12px 16px;background:var(--green-light);border-radius:10px;font-size:13px;color:var(--green);font-weight:700;display:none"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="confirmarEntrada()" style="flex:1;padding:12px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">✓ Confirmar Entrada</button>
+      <button onclick="document.getElementById('entradaOverlay').style.display='none'" style="padding:12px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL AJUSTE ESTOQUE ═══ -->
+<div id="ajusteOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:28px 26px;width:420px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">✏️ Ajuste Manual de Estoque</div>
+    <div style="font-size:12px;color:var(--text-3);margin-bottom:20px">Correção de inventário ou registro de perda</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Insumo *</label>
+        <select id="ajInsumo" onchange="ajUpdateInfo()" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+      <div id="ajAtualInfo" style="padding:10px 14px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--text-3)">—</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Tipo</label>
+          <select id="ajTipo" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)">
+            <option value="add">+ Acréscimo</option>
+            <option value="sub">− Decréscimo / Perda</option>
+            <option value="set">= Definir qtd exata</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Quantidade *</label>
+          <input id="ajQtd" type="number" min="0" step="0.01" placeholder="ex: 2" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+        </div>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Motivo *</label>
+        <input id="ajMotivo" type="text" placeholder="ex: perda por validade, inventário físico" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Responsável</label>
+        <select id="ajResp" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text)"></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="confirmarAjuste()" style="flex:1;padding:12px;background:var(--gold);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">✓ Confirmar Ajuste</button>
+      <button onclick="document.getElementById('ajusteOverlay').style.display='none'" style="padding:12px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PDV MODAL ═══ -->
+<div class="pdv-overlay" id="pdvOverlay">
+  <div class="pdv-wrap">
+    <div class="pdv-left">
+      <div class="pdv-bar">
+        <div class="pdv-bar-title">
+          🧾 PDV —
+          <span class="pdv-mesa-badge" id="pdvMesaLabel">Mesa —</span>
+          <span id="pdvStatusBadge" style="font-size:11px;opacity:.75;font-weight:500"></span>
+        </div>
+        <button class="pdv-close-btn" onclick="closePDV()">✕ Fechar</button>
+      </div>
+      <div class="pdv-cat-bar" id="pdvCatBar"></div>
+      <div class="pdv-items-grid" id="pdvItemsGrid"></div>
+    </div>
+    <div class="pdv-right">
+      <div class="pdv-order-head">
+        <div class="pdv-order-htitle" id="pdvOrderTitle">Pedido</div>
+        <div class="pdv-order-hmeta" id="pdvOrderMeta">Adicione itens do cardápio</div>
+      </div>
+      <div class="pdv-order-list" id="pdvOrderList">
+        <div class="pdv-order-empty">🍽️<br>Nenhum item ainda</div>
+      </div>
+      <div class="pdv-order-foot">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:11px;color:var(--text-3);font-weight:700">DESCONTO</span>
+          <input id="pdvDesconto" type="number" min="0" max="100" value="0" style="width:52px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;text-align:center" oninput="pdvRenderOrder()"> <span style="font-size:11px;color:var(--text-3)">%</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-3)">Subtotal: <span id="pdvSubtotal">R$ 0,00</span></span>
+        </div>
+        <div class="pdv-total-row">
+          <span class="pdv-total-lbl">TOTAL C/ DESCONTO</span>
+          <span class="pdv-total-val" id="pdvTotal">R$ 0,00</span>
+        </div>
+        <select class="pdv-input" id="pdvGarcom">
+          <option value="">— Garçom/Garçonete —</option>
+        </select>
+        <input class="pdv-input" id="pdvObs" placeholder="Observação (ex: sem cebola)">
+        <div class="pdv-action-btns">
+          <button class="pdv-btn pdv-btn-coz" onclick="pdvEnviarCozinha()">🍳 Enviar<br>Cozinha</button>
+          <button class="pdv-btn pdv-btn-fechar" onclick="pdvFecharConta()">💳 Fechar<br>Conta</button>
+        </div>
+      </div>
+    </div>
+    <div class="pdv-pay-overlay" id="pdvPayOverlay" style="display:none">
+      <div class="pdv-pay-card">
+        <div class="pdv-pay-title">Fechar Conta</div>
+        <div class="pdv-pay-sub" id="pdvPaySub">Mesa —</div>
+        <div class="pdv-pay-total" id="pdvPayTotal">R$ 0,00</div>
+        <div class="pay-grid">
+          <button class="pay-opt" onclick="pdvSelectPay(this,'PIX')">📱 PIX</button>
+          <button class="pay-opt" onclick="pdvSelectPay(this,'Crédito')">💳 Crédito</button>
+          <button class="pay-opt" onclick="pdvSelectPay(this,'Débito')">💳 Débito</button>
+          <button class="pay-opt" onclick="pdvSelectPay(this,'Dinheiro')">💵 Dinheiro</button>
+        </div>
+        <button class="pdv-pay-confirm" onclick="pdvConfirmarPagamento()">✓ Confirmar Pagamento</button>
+        <button class="pdv-pay-cancel" onclick="document.getElementById('pdvPayOverlay').style.display='none'">Voltar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bt-toast" id="btToast"></div>
+
 <!-- ═══ CAIXA ═══ -->
 <div class="section-panel" id="sec-caixa">
   <div class="page-header">
@@ -561,26 +766,26 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <div class="kpi-card primary">
       <div class="kpi-icon">💵</div>
       <div class="kpi-label">Receita Bruta</div>
-      <div class="kpi-value">R$ 4.862</div>
-      <div class="kpi-sub">5 comandas pagas</div>
+      <div class="kpi-value" id="kpiBrutaVal">—</div>
+      <div class="kpi-sub" id="kpiBrutaSub">—</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-icon">📤</div>
       <div class="kpi-label">Descontos</div>
-      <div class="kpi-value">R$ 142</div>
-      <div class="kpi-sub">2,9% da receita</div>
+      <div class="kpi-value" id="kpiDescVal">—</div>
+      <div class="kpi-sub" id="kpiDescSub">—</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-icon">✅</div>
       <div class="kpi-label">Receita Líquida</div>
-      <div class="kpi-value">R$ 4.720</div>
-      <div class="kpi-sub">após descontos</div>
+      <div class="kpi-value" id="kpiLiqVal">—</div>
+      <div class="kpi-sub" id="kpiLiqSub">—</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-icon">🧾</div>
       <div class="kpi-label">Ticket Médio</div>
-      <div class="kpi-value">R$ 148,50</div>
-      <div class="kpi-sub">23 coberturas</div>
+      <div class="kpi-value" id="kpiTicketCaixaVal">—</div>
+      <div class="kpi-sub" id="kpiTicketCaixaSub">—</div>
     </div>
   </div>
 
@@ -958,6 +1163,33 @@ const COMANDAS = [
   {hora:'15h00',mesa:4,pax:1,itens:2,valor:98.00,forma:'Dinheiro',garcom:'Ana Costa'},
 ];
 
+const FICHA_TECNICA = {
+  'Risoto de Camarão ao Açafrão':   [{insumo:'Camarão Rosa',qtd:0.20},{insumo:'Arroz Arbóreo',qtd:0.08}],
+  'Filé Mignon ao Molho Madeira':   [{insumo:'Filé Mignon',qtd:0.32}],
+  'Salmão Grelhado com Alcaparras': [{insumo:'Salmão Fresco',qtd:0.25},{insumo:'Azeite EVO',qtd:0.03}],
+  'Costela Bovina Assada 12h':      [{insumo:'Costela Bovina',qtd:0.40}],
+  'Frango à Parmegiana Artesanal':  [{insumo:'Frango (Peito)',qtd:0.25}],
+  'Polvo Grelhado ao Azeite':       [{insumo:'Polvo',qtd:0.25},{insumo:'Azeite EVO',qtd:0.04}],
+  'Carpaccio de Filé Mignon':       [{insumo:'Filé Mignon',qtd:0.10}],
+  'Burrata com Rúcula':             [{insumo:'Burrata',qtd:1},{insumo:'Rúcula',qtd:1}],
+  'Tábua de Frios Artesanais':      [],
+  'Tagliatelle al Ragù Bolognese':  [{insumo:'Farinha de Trigo',qtd:0.10}],
+  'Penne all\'Arrabbiata':          [{insumo:'Farinha de Trigo',qtd:0.10},{insumo:'Tomate Cereja',qtd:0.10}],
+  'Gnocchi ao Gorgonzola e Nozes':  [{insumo:'Farinha de Trigo',qtd:0.10},{insumo:'Mascarpone',qtd:0.03}],
+  'Fettuccine Carbonara':           [{insumo:'Farinha de Trigo',qtd:0.10},{insumo:'Creme de Leite',qtd:0.05}],
+  'Tiramisù Clássico':              [{insumo:'Mascarpone',qtd:0.08},{insumo:'Café Espresso (grão)',qtd:0.01}],
+  'Fondant de Chocolate Belga':     [{insumo:'Chocolate Belga 70%',qtd:0.10}],
+  'Panna Cotta com Coulis de Frutas':[{insumo:'Creme de Leite',qtd:0.10}],
+  'Sorvete Artesanal (3 bolas)':    [],
+  'Espresso':                       [{insumo:'Café Espresso (grão)',qtd:0.012}],
+  'Cappuccino Artesanal':           [{insumo:'Café Espresso (grão)',qtd:0.015},{insumo:'Creme de Leite',qtd:0.08}],
+  'Vinho Tinto Taça':               [],
+  'Vinho Branco Taça':              [],
+  'Água Mineral (500ml)':           [],
+  'Refrigerante':                   [],
+  'Suco Natural':                   [],
+};
+
 const TOP_PRATOS = [
   {nome:'Filé Mignon ao Molho Madeira',cat:'Carnes',qtd:87,rec:8526},
   {nome:'Risoto de Camarão ao Açafrão',cat:'Massas',qtd:72,rec:6408},
@@ -1025,7 +1257,7 @@ function showSection(id, el) {
 function renderMesasResume() {
   const el = document.getElementById('mesasResume');
   el.innerHTML = MESAS.map(m => `
-    <div class="mesa-card ${m.status}">
+    <div class="mesa-card ${m.status}" onclick="openPDV(${m.num})">
       <div class="mesa-num">${m.num}</div>
       <div class="mesa-status">${m.status}</div>
       <div class="mesa-detail">${m.status==='ocupada'?m.tempo:m.status==='reservada'?m.reserva:m.cap+' lugares'}</div>
@@ -1038,7 +1270,7 @@ function renderMesasResume() {
 function renderMesas() {
   const el = document.getElementById('mesasGrid');
   el.innerHTML = MESAS.map(m => `
-    <div class="mesa-card ${m.status}">
+    <div class="mesa-card ${m.status}" onclick="openPDV(${m.num})" title="Clique para abrir PDV">
       <div class="mesa-num">${m.num}</div>
       <div class="mesa-status">${{livre:'Livre',ocupada:'Ocupada',reservada:'Reservada',conta:'Conta'}[m.status]}</div>
       <div class="mesa-detail">${
@@ -1125,22 +1357,36 @@ function estoqueStatus(item) {
   return {label:'OK',pill:'pill-green',fill:'stock-ok',pct:Math.round(pct*100)};
 }
 function renderEstoque() {
+  // ── KPIs dinâmicos ──
   const criticos = ESTOQUE.filter(i => i.atual < i.min);
   const atencao  = ESTOQUE.filter(i => i.atual >= i.min && i.atual < i.min * 1.5);
-  const alertas  = document.getElementById('estoqueAlertas');
+  const ok       = ESTOQUE.filter(i => i.atual >= i.min * 1.5);
+  const s = id => document.getElementById(id);
+  if (s('kpiEstOk')) {
+    s('kpiEstOk').textContent      = ok.length;
+    s('kpiEstAtencao').textContent  = atencao.length;
+    s('kpiEstCritico').textContent  = criticos.length;
+    const ultEntrada = HISTORICO_ESTOQUE.find(h => h.tipo === 'entrada');
+    s('kpiEstUltData').textContent  = ultEntrada ? ultEntrada.data : '—';
+    s('kpiEstUltSub').textContent   = ultEntrada ? `${ultEntrada.hora} — ${ultEntrada.nf}` : '—';
+  }
+
+  // ── Alertas ──
+  const alertas = document.getElementById('estoqueAlertas');
   let html = '';
-  if (criticos.length) html += `<div class="alert alert-danger">🚨 <span><strong>Reposição urgente:</strong> ${criticos.map(i=>i.nome).join(', ')} — estoque abaixo do mínimo.</span></div>`;
+  if (criticos.length) html += `<div class="alert alert-danger">🚨 <span><strong>Reposição urgente:</strong> ${criticos.map(i=>i.nome).join(', ')} — abaixo do mínimo.</span></div>`;
   if (atencao.length)  html += `<div class="alert alert-warn">⚠️ <span><strong>Atenção:</strong> ${atencao.map(i=>i.nome).join(', ')} — próximo ao ponto de reposição.</span></div>`;
   alertas.innerHTML = html;
 
+  // ── Tabela ──
   const tbl = document.getElementById('estoqueTable');
   tbl.innerHTML = `
     <thead><tr>
-      <th>Insumo</th><th>Categoria</th><th>Qtd Atual</th><th>Mínimo</th><th>Máximo</th><th>Nível</th><th>Status</th>
+      <th>Insumo</th><th>Categoria</th><th>Qtd Atual</th><th>Mínimo</th><th>Máximo</th><th>Nível</th><th>Status</th><th></th>
     </tr></thead>
-    <tbody>${ESTOQUE.map(item => {
+    <tbody>${ESTOQUE.map((item, idx) => {
       const st = estoqueStatus(item);
-      const convHtml = item.conv ? `<br><span style="font-size:11px;color:var(--text-3)">${item.atual * item.conv.fator} ${item.conv.un}</span>` : '';
+      const convHtml = item.conv ? `<br><span style="font-size:11px;color:var(--text-3)">${(item.atual * item.conv.fator).toFixed(0)} ${item.conv.un}</span>` : '';
       return `<tr>
         <td><strong>${item.nome}</strong></td>
         <td><span class="pill pill-gray">${item.categoria}</span></td>
@@ -1152,17 +1398,19 @@ function renderEstoque() {
           <div class="stock-bar"><div class="stock-fill ${st.fill}" style="width:${st.pct}%"></div></div>
         </td>
         <td><span class="pill ${st.pill}">${st.label}</span></td>
+        <td><button onclick="openAjusteModal(${idx})" style="font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface-2);cursor:pointer;font-family:inherit;color:var(--text-3)">ajustar</button></td>
       </tr>`;
     }).join('')}</tbody>`;
 
-  // Preenche filtro de insumo no histórico
+  // ── Filtro histórico ──
   const sel = document.getElementById('histFiltroInsumo');
-  if (sel.options.length === 1) {
+  if (sel && sel.options.length === 1) {
     [...new Set(HISTORICO_ESTOQUE.map(h=>h.insumo))].sort().forEach(n => {
       const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o);
     });
   }
   renderHistoricoEstoque();
+  syncCardapioStatus();
 }
 
 function showEstoqueTab(tab, btn) {
@@ -1284,33 +1532,49 @@ function renderHistoricoEstoque() {
 // RENDER — CAIXA
 // ═══════════════════════════════════════════════════════
 function renderCaixa() {
+  renderCaixaKPIs();
+
+  // ── Pagamentos calculados das comandas reais ──
+  const COR_PAY = {PIX:'#2D8653',Crédito:'#B5451B',Débito:'#2471A3',Dinheiro:'#C9963A'};
+  const fatTotal = COMANDAS.reduce((s,c) => s + c.valor, 0);
+  const porForma = {};
+  COMANDAS.forEach(c => {
+    if (!porForma[c.forma]) porForma[c.forma] = {valor:0, qtd:0};
+    porForma[c.forma].valor += c.valor;
+    porForma[c.forma].qtd++;
+  });
+  const formas = Object.entries(porForma).sort((a,b) => b[1].valor - a[1].valor);
+
   const bars = document.getElementById('paymentBars');
-  const barHtml = `
-    <div class="payment-bar">${PAGAMENTOS.map(p=>`<div class="payment-seg" style="width:${p.pct}%;background:${p.cor}"></div>`).join('')}</div>
-    <div class="payment-legend">${PAGAMENTOS.map(p=>`<div class="payment-legend-item"><div class="payment-dot" style="background:${p.cor}"></div>${p.forma} — R$ ${p.valor.toFixed(2).replace('.',',')} (${p.pct}%)</div>`).join('')}</div>`;
-  bars.innerHTML = barHtml;
+  if (fatTotal > 0) {
+    const segs   = formas.map(([f,d]) => `<div class="payment-seg" style="width:${(d.valor/fatTotal*100).toFixed(1)}%;background:${COR_PAY[f]||'#888'}"></div>`).join('');
+    const legend = formas.map(([f,d]) => `<div class="payment-legend-item"><div class="payment-dot" style="background:${COR_PAY[f]||'#888'}"></div>${f} — ${fmtMoeda(d.valor)} (${(d.valor/fatTotal*100).toFixed(1)}%)</div>`).join('');
+    bars.innerHTML = `<div class="payment-bar">${segs}</div><div class="payment-legend">${legend}</div>`;
+  } else {
+    bars.innerHTML = '<div style="color:var(--text-3);font-size:13px;padding:8px 0">Nenhuma comanda registrada hoje.</div>';
+  }
 
   document.getElementById('paymentTable').innerHTML = `
     <thead><tr><th>Forma</th><th>Transações</th><th>Valor</th><th>Participação</th></tr></thead>
-    <tbody>
-      <tr><td>Cartão de Crédito</td><td>3</td><td>R$ 2.431,00</td><td><div class="stock-bar"><div class="stock-fill stock-ok" style="width:50%"></div></div></td></tr>
-      <tr><td>PIX</td><td>1</td><td>R$ 1.215,50</td><td><div class="stock-bar"><div class="stock-fill stock-ok" style="width:25%"></div></div></td></tr>
-      <tr><td>Cartão de Débito</td><td>2</td><td>R$ 972,40</td><td><div class="stock-bar"><div class="stock-fill stock-warn" style="width:20%"></div></div></td></tr>
-      <tr><td>Dinheiro</td><td>1</td><td>R$ 243,10</td><td><div class="stock-bar"><div class="stock-fill stock-crit" style="width:5%"></div></div></td></tr>
-    </tbody>`;
+    <tbody>${formas.length ? formas.map(([f,d]) => {
+      const pct = fatTotal ? d.valor/fatTotal*100 : 0;
+      return `<tr><td>${f}</td><td>${d.qtd}</td><td><strong>${fmtMoeda(d.valor)}</strong></td>
+              <td><div class="stock-bar"><div class="stock-fill stock-ok" style="width:${pct}%;background:${COR_PAY[f]||'#888'}"></div></div></td></tr>`;
+    }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:20px">Nenhuma comanda</td></tr>'}</tbody>`;
 
   document.getElementById('comandasTable').innerHTML = `
-    <thead><tr><th>Hora</th><th>Mesa</th><th>Pax</th><th>Itens</th><th>Valor</th><th>Pagamento</th><th>Garçom(ete)</th></tr></thead>
-    <tbody>${COMANDAS.map(c=>`
-      <tr>
-        <td>${c.hora}</td>
-        <td><strong>Mesa ${c.mesa}</strong></td>
-        <td>${c.pax}</td>
-        <td>${c.itens}</td>
-        <td><strong>R$ ${c.valor.toFixed(2).replace('.',',')}</strong></td>
+    <thead><tr><th>Hora</th><th>Mesa</th><th>Pax</th><th>Itens</th><th>Bruto</th><th>Desconto</th><th>Líquido</th><th>Pagamento</th><th>Garçom(ete)</th></tr></thead>
+    <tbody>${COMANDAS.length ? COMANDAS.map(c => {
+      const desc = c.desconto || 0;
+      return `<tr>
+        <td>${c.hora}</td><td><strong>Mesa ${c.mesa}</strong></td><td>${c.pax}</td><td>${c.itens}</td>
+        <td>R$ ${c.valor.toFixed(2).replace('.',',')}</td>
+        <td>${desc>0?`<span style="color:var(--red)">- R$ ${desc.toFixed(2).replace('.',',')}</span>`:'—'}</td>
+        <td><strong>R$ ${(c.valor-desc).toFixed(2).replace('.',',')}</strong></td>
         <td><span class="pill pill-blue">${c.forma}</span></td>
         <td>${c.garcom}</td>
-      </tr>`).join('')}</tbody>`;
+      </tr>`;
+    }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--text-3);padding:20px">Nenhuma comanda hoje</td></tr>'}</tbody>`;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1498,6 +1762,8 @@ function initCharts() {
 // ═══════════════════════════════════════════════════════
 function initApp() {
   startClock();
+  syncCardapioStatus();
+  renderVisaoGeralKPIs();
   renderMesasResume();
   renderMesas();
   renderPedidos();
@@ -1507,6 +1773,451 @@ function initApp() {
   renderFuncionarios();
   renderRelatorios();
   setTimeout(initCharts, 100);
+}
+
+// ═══════════════════════════════════════════════════════
+// KPIs LIVE — VISÃO GERAL
+// ═══════════════════════════════════════════════════════
+function renderVisaoGeralKPIs() {
+  const fat      = COMANDAS.reduce((s,c) => s + c.valor, 0);
+  const descontos= COMANDAS.reduce((s,c) => s + (c.desconto||0), 0);
+  const liquid   = fat - descontos;
+  const coberturas = COMANDAS.reduce((s,c) => s + (c.pax||0), 0);
+  const ticket   = COMANDAS.length ? liquid / COMANDAS.length : 0;
+  const ocupadas = MESAS.filter(m => ['ocupada','conta'].includes(m.status)).length;
+  const reservas = MESAS.filter(m => m.status === 'reservada').length;
+  const metaDia  = 5000;
+  const pctMeta  = fat / metaDia * 100;
+
+  const s = id => document.getElementById(id);
+  if (!s('kpiFatVal')) return;
+  s('kpiFatVal').textContent = fmtMoeda(fat);
+  s('kpiFatSub').textContent = `meta: ${fmtMoeda(metaDia)}`;
+  s('kpiFatBadge').textContent = `${pctMeta>=100?'▲':'▼'} ${Math.abs(100-pctMeta).toFixed(1)}% vs meta`;
+  s('kpiFatBadge').className = `kpi-badge ${pctMeta>=100?'badge-up':'badge-dn'}`;
+  s('kpiTicketVal').textContent = fmtMoeda(ticket);
+  s('kpiTicketSub').textContent = `${COMANDAS.length} comanda${COMANDAS.length!==1?'s':''}`;
+  s('kpiMesasVal').textContent = `${ocupadas} / ${MESAS.length}`;
+  s('kpiMesasSub').textContent = `${Math.round(ocupadas/MESAS.length*100)}% de ocupação`;
+  s('kpiMesasBadge').textContent = `${reservas} reserva${reservas!==1?'s':''}`;
+  s('kpiMesasBadge').className = 'kpi-badge badge-neu';
+  s('kpiPedidosVal').textContent = PEDIDOS.length;
+  s('kpiPedidosSub').textContent = PEDIDOS.length ? `${PEDIDOS.filter(p=>p.status==='Em Preparo').length} na cozinha` : 'nenhum em aberto';
+  s('kpiCobertVal').textContent = coberturas;
+  s('kpiCobertSub').textContent = `${COMANDAS.length} mesa${COMANDAS.length!==1?'s':''} fechada${COMANDAS.length!==1?'s':''}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// KPIs LIVE — CAIXA
+// ═══════════════════════════════════════════════════════
+function renderCaixaKPIs() {
+  const fat      = COMANDAS.reduce((s,c) => s + c.valor, 0);
+  const descontos= COMANDAS.reduce((s,c) => s + (c.desconto||0), 0);
+  const liquid   = fat - descontos;
+  const coberturas = COMANDAS.reduce((s,c) => s + (c.pax||0), 0);
+  const ticket   = COMANDAS.length ? liquid / COMANDAS.length : 0;
+
+  const s = id => document.getElementById(id);
+  if (!s('kpiBrutaVal')) return;
+  s('kpiBrutaVal').textContent = fmtMoeda(fat);
+  s('kpiBrutaSub').textContent = `${COMANDAS.length} comanda${COMANDAS.length!==1?'s':''}`;
+  s('kpiDescVal').textContent  = fmtMoeda(descontos);
+  s('kpiDescSub').textContent  = fat ? `${(descontos/fat*100).toFixed(1)}% da receita` : '0%';
+  s('kpiLiqVal').textContent   = fmtMoeda(liquid);
+  s('kpiLiqSub').textContent   = 'após descontos';
+  s('kpiTicketCaixaVal').textContent = fmtMoeda(ticket);
+  s('kpiTicketCaixaSub').textContent = `${coberturas} cobertura${coberturas!==1?'s':''}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// PDV — STATE & HELPERS
+// ═══════════════════════════════════════════════════════
+let pdvCurMesa = null;
+let pdvPedido  = [];
+let pdvCat     = 'Entradas';
+let pdvPaySel  = '';
+
+function showToast(msg) {
+  const t = document.getElementById('btToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3400);
+}
+function fmtMoeda(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function pdvGetSubtotal() {
+  return pdvPedido.reduce((s,i) => s + i.preco * i.qtd, 0);
+}
+function pdvGetDescPct() {
+  return Math.min(100, Math.max(0, parseFloat(document.getElementById('pdvDesconto')?.value) || 0));
+}
+function pdvGetTotal() {
+  const sub  = pdvGetSubtotal();
+  const desc = pdvGetDescPct();
+  return sub * (1 - desc / 100);
+}
+
+// ═══════════════════════════════════════════════════════
+// PDV — OPEN / CLOSE
+// ═══════════════════════════════════════════════════════
+function openPDV(mesaNum) {
+  pdvCurMesa = MESAS.find(m => m.num === mesaNum);
+  if (!pdvCurMesa) return;
+
+  // Carrega pedido existente se mesa ocupada
+  const existing = PEDIDOS.find(p => p.mesa === mesaNum);
+  pdvPedido = existing
+    ? existing.itens.map(i => ({nome:i.nome, cat:'', preco:i.unit, qtd:i.qtd}))
+    : [];
+
+  pdvCat = 'Entradas';
+  pdvPaySel = '';
+
+  // Categoria tabs
+  document.getElementById('pdvCatBar').innerHTML = Object.keys(MENU)
+    .map(c => `<button class="pdv-cat-btn ${c===pdvCat?'active':''}" onclick="pdvSetCat('${c}',this)">${c}</button>`)
+    .join('');
+
+  // Garçons presentes
+  const sel = document.getElementById('pdvGarcom');
+  sel.innerHTML = '<option value="">— Garçom/Garçonete —</option>' +
+    FUNCIONARIOS
+      .filter(f => ['Garçom','Garçonete'].includes(f.cargo) && f.presente)
+      .map(f => `<option value="${f.nome}">${f.nome}</option>`).join('');
+
+  document.getElementById('pdvObs').value = '';
+  document.getElementById('pdvPayOverlay').style.display = 'none';
+  document.getElementById('pdvMesaLabel').textContent = `Mesa ${mesaNum}`;
+  document.getElementById('pdvStatusBadge').textContent = {
+    livre:'• Nova mesa', ocupada:'• Em atendimento', reservada:'• Reservada', conta:'• Pedindo conta'
+  }[pdvCurMesa.status] || '';
+
+  pdvRenderItems();
+  pdvRenderOrder();
+  document.getElementById('pdvOverlay').classList.add('open');
+}
+
+function closePDV() {
+  document.getElementById('pdvOverlay').classList.remove('open');
+  pdvCurMesa = null;
+  pdvPedido  = [];
+}
+
+// ═══════════════════════════════════════════════════════
+// PDV — CARDÁPIO
+// ═══════════════════════════════════════════════════════
+function pdvSetCat(cat, btn) {
+  pdvCat = cat;
+  document.querySelectorAll('.pdv-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  pdvRenderItems();
+}
+
+function pdvRenderItems() {
+  const items = MENU[pdvCat] || [];
+  document.getElementById('pdvItemsGrid').innerHTML = items.map((item, idx) => `
+    <div class="pdv-item-card ${item.status==='indisponivel'?'unavail':''}"
+         onclick="pdvAddItem(${idx},'${pdvCat}')">
+      <div class="pdv-item-cat">${pdvCat}</div>
+      <div class="pdv-item-name">${item.nome}</div>
+      <div class="pdv-item-preco">R$ ${item.preco.toFixed(2).replace('.',',')}</div>
+      ${item.status==='limitado'?'<div style="font-size:10px;color:var(--orange);margin-top:4px">⚠️ Limitado</div>':''}
+      ${item.status==='indisponivel'?'<div style="font-size:10px;color:var(--red);margin-top:4px">🚫 Indisponível</div>':''}
+    </div>`).join('');
+}
+
+function pdvAddItem(menuIdx, cat) {
+  const item = MENU[cat][menuIdx];
+  const existing = pdvPedido.find(i => i.nome === item.nome);
+  if (existing) { existing.qtd++; }
+  else { pdvPedido.push({nome:item.nome, cat, preco:item.preco, qtd:1}); }
+  pdvRenderOrder();
+}
+
+function pdvQty(pedidoIdx, delta) {
+  pdvPedido[pedidoIdx].qtd += delta;
+  if (pdvPedido[pedidoIdx].qtd <= 0) pdvPedido.splice(pedidoIdx, 1);
+  pdvRenderOrder();
+}
+
+// ═══════════════════════════════════════════════════════
+// ESTOQUE — ENTRADA COM NF
+// ═══════════════════════════════════════════════════════
+function openEntradaModal(preselIdx) {
+  const sel = document.getElementById('entInsumo');
+  sel.innerHTML = ESTOQUE.map((e,i) => `<option value="${i}">${e.nome} (${e.un})</option>`).join('');
+  if (preselIdx !== undefined && preselIdx !== null) sel.value = preselIdx;
+
+  const rSel = document.getElementById('entResp');
+  rSel.innerHTML = FUNCIONARIOS.filter(f=>f.presente).map(f=>`<option value="${f.nome}">${f.nome}</option>`).join('');
+
+  ['entQtd','entCusto','entNF','entFornecedor','entObs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('entTotalPreview').style.display = 'none';
+
+  const ov = document.getElementById('entradaOverlay');
+  ov.style.display = 'flex';
+  // live preview total
+  ['entQtd','entCusto'].forEach(id => document.getElementById(id).oninput = () => {
+    const q = parseFloat(document.getElementById('entQtd').value)||0;
+    const c = parseFloat(document.getElementById('entCusto').value)||0;
+    const prev = document.getElementById('entTotalPreview');
+    if (q>0 && c>0) { prev.textContent = `Total NF: ${fmtMoeda(q*c)}`; prev.style.display='block'; }
+    else prev.style.display = 'none';
+  });
+}
+
+function confirmarEntrada() {
+  const idx      = parseInt(document.getElementById('entInsumo').value);
+  const qtd      = parseFloat(document.getElementById('entQtd').value);
+  const custo    = parseFloat(document.getElementById('entCusto').value);
+  const nf       = document.getElementById('entNF').value.trim();
+  const forn     = document.getElementById('entFornecedor').value.trim();
+  const resp     = document.getElementById('entResp').value;
+  const obs      = document.getElementById('entObs').value.trim();
+
+  if (!qtd || qtd <= 0)   { showToast('⚠️ Informe a quantidade'); return; }
+  if (!custo || custo < 0){ showToast('⚠️ Informe o custo unitário'); return; }
+  if (!nf)                 { showToast('⚠️ Informe o número da NF'); return; }
+  if (!resp)               { showToast('⚠️ Selecione o responsável'); return; }
+
+  const item = ESTOQUE[idx];
+  item.atual = +(item.atual + qtd).toFixed(3);
+
+  const now = new Date();
+  HISTORICO_ESTOQUE.unshift({
+    data: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`,
+    hora: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+    insumo: item.nome, tipo: 'entrada', qtd, un: item.un,
+    custoUnit: custo, nf, resp,
+    obs: [forn ? `Fornecedor: ${forn}` : '', obs].filter(Boolean).join(' — ') || '—',
+  });
+
+  document.getElementById('entradaOverlay').style.display = 'none';
+  renderEstoque();
+  syncCardapioStatus();
+  renderMenu();
+  showToast(`✅ Entrada registrada: +${qtd} ${item.un} de ${item.nome}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// ESTOQUE — AJUSTE MANUAL
+// ═══════════════════════════════════════════════════════
+function openAjusteModal(preselIdx) {
+  const sel = document.getElementById('ajInsumo');
+  sel.innerHTML = ESTOQUE.map((e,i) => `<option value="${i}">${e.nome} (${e.un})</option>`).join('');
+  if (preselIdx !== null && preselIdx !== undefined) sel.value = preselIdx;
+
+  const rSel = document.getElementById('ajResp');
+  rSel.innerHTML = FUNCIONARIOS.filter(f=>f.presente).map(f=>`<option value="${f.nome}">${f.nome}</option>`).join('');
+
+  document.getElementById('ajQtd').value = '';
+  document.getElementById('ajMotivo').value = '';
+  ajUpdateInfo();
+  document.getElementById('ajusteOverlay').style.display = 'flex';
+}
+
+function ajUpdateInfo() {
+  const idx  = parseInt(document.getElementById('ajInsumo').value);
+  const item = ESTOQUE[idx];
+  if (!item) return;
+  document.getElementById('ajAtualInfo').textContent =
+    `Estoque atual: ${item.atual} ${item.un} · Mínimo: ${item.min} ${item.un} · Máximo: ${item.max} ${item.un}`;
+}
+
+function confirmarAjuste() {
+  const idx    = parseInt(document.getElementById('ajInsumo').value);
+  const tipo   = document.getElementById('ajTipo').value;
+  const qtd    = parseFloat(document.getElementById('ajQtd').value);
+  const motivo = document.getElementById('ajMotivo').value.trim();
+  const resp   = document.getElementById('ajResp').value;
+
+  if (!qtd || qtd < 0) { showToast('⚠️ Informe a quantidade'); return; }
+  if (!motivo)          { showToast('⚠️ Informe o motivo'); return; }
+
+  const item = ESTOQUE[idx];
+  const antes = item.atual;
+  if (tipo === 'add')      item.atual = +(item.atual + qtd).toFixed(3);
+  else if (tipo === 'sub') item.atual = Math.max(0, +(item.atual - qtd).toFixed(3));
+  else                     item.atual = qtd;
+
+  const delta = +(item.atual - antes).toFixed(3);
+  const now = new Date();
+  HISTORICO_ESTOQUE.unshift({
+    data: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`,
+    hora: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+    insumo: item.nome, tipo: 'ajuste', qtd: delta, un: item.un,
+    nf: '—', resp, obs: motivo,
+  });
+
+  document.getElementById('ajusteOverlay').style.display = 'none';
+  renderEstoque();
+  syncCardapioStatus();
+  renderMenu();
+  showToast(`✏️ Ajuste: ${item.nome} ${delta>=0?'+':''}${delta} ${item.un} (${antes} → ${item.atual})`);
+}
+
+// ═══════════════════════════════════════════════════════
+// CARDÁPIO — SYNC STATUS COM ESTOQUE
+// ═══════════════════════════════════════════════════════
+function syncCardapioStatus() {
+  Object.entries(MENU).forEach(([cat, itens]) => {
+    itens.forEach(item => {
+      const ficha = FICHA_TECNICA[item.nome];
+      if (!ficha || ficha.length === 0) return;
+      let minCobertura = Infinity;
+      ficha.forEach(ing => {
+        const est = ESTOQUE.find(e => e.nome === ing.insumo);
+        if (!est) return;
+        const cobertura = Math.floor(est.atual / ing.qtd);
+        if (cobertura < minCobertura) minCobertura = cobertura;
+      });
+      if (minCobertura === 0)       item.status = 'indisponivel';
+      else if (minCobertura <= 3)   item.status = 'limitado';
+      else                          item.status = 'ok';
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// PDV — RENDER ORDER PANEL
+// ═══════════════════════════════════════════════════════
+function pdvRenderOrder() {
+  const total   = pdvGetTotal();
+  const listEl  = document.getElementById('pdvOrderList');
+  const totalQt = pdvPedido.reduce((s,i) => s+i.qtd, 0);
+
+  if (pdvPedido.length === 0) {
+    listEl.innerHTML = '<div class="pdv-order-empty">🍽️<br>Nenhum item ainda</div>';
+  } else {
+    listEl.innerHTML = pdvPedido.map((item, idx) => `
+      <div class="pdv-oi">
+        <div style="flex:1;min-width:0">
+          <div class="pdv-oi-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nome}</div>
+          <div class="pdv-oi-sub">R$ ${item.preco.toFixed(2).replace('.',',')} / un</div>
+        </div>
+        <div class="pdv-qty-wrap">
+          <button class="pdv-qbtn" onclick="pdvQty(${idx},-1)">−</button>
+          <span class="pdv-qnum">${item.qtd}</span>
+          <button class="pdv-qbtn" onclick="pdvQty(${idx},1)">+</button>
+        </div>
+        <div class="pdv-oi-price">R$ ${(item.preco*item.qtd).toFixed(2).replace('.',',')}</div>
+      </div>`).join('');
+  }
+
+  const sub    = pdvGetSubtotal();
+  const desc   = pdvGetDescPct();
+  const liquid = sub * (1 - desc / 100);
+  const subEl  = document.getElementById('pdvSubtotal');
+  if (subEl) subEl.textContent = fmtMoeda(sub);
+  document.getElementById('pdvTotal').textContent = fmtMoeda(liquid);
+  document.getElementById('pdvOrderTitle').textContent =
+    `Pedido — ${totalQt} iten${totalQt !== 1 ? 's' : ''}`;
+  document.getElementById('pdvOrderMeta').textContent =
+    pdvCurMesa ? `Mesa ${pdvCurMesa.num} · cap. ${pdvCurMesa.cap} lugares` : '';
+}
+
+// ═══════════════════════════════════════════════════════
+// PDV — AÇÕES
+// ═══════════════════════════════════════════════════════
+function pdvEnviarCozinha() {
+  if (pdvPedido.length === 0) { showToast('⚠️ Adicione pelo menos um item'); return; }
+  const garcom = document.getElementById('pdvGarcom').value;
+  if (!garcom) { showToast('⚠️ Selecione um garçom/garçonete'); return; }
+
+  const total    = pdvGetTotal();
+  const mesaNum  = pdvCurMesa.num;
+  const mesaIdx  = MESAS.findIndex(m => m.num === mesaNum);
+  const pedIdx   = PEDIDOS.findIndex(p => p.mesa === mesaNum);
+  const pedidoData = {
+    mesa: mesaNum, pax: 2, status: 'Em Preparo', garcom,
+    itens: pdvPedido.map(i => ({nome:i.nome, qtd:i.qtd, unit:i.preco})),
+  };
+
+  if (pedIdx >= 0) PEDIDOS[pedIdx] = pedidoData;
+  else PEDIDOS.push(pedidoData);
+
+  if (mesaIdx >= 0) {
+    Object.assign(MESAS[mesaIdx], {status:'ocupada', pax:2, tempo:'agora', valor:fmtMoeda(total)});
+  }
+
+  showToast(`🍳 Pedido da Mesa ${mesaNum} enviado para a cozinha!`);
+  renderMesas(); renderPedidos(); renderMesasResume(); renderVisaoGeralKPIs();
+  closePDV();
+}
+
+function pdvFecharConta() {
+  if (pdvPedido.length === 0) { showToast('⚠️ Nenhum item no pedido'); return; }
+  const total = pdvGetTotal();
+  document.getElementById('pdvPayTotal').textContent = fmtMoeda(total);
+  document.getElementById('pdvPaySub').textContent =
+    `Mesa ${pdvCurMesa.num} · ${pdvPedido.reduce((s,i)=>s+i.qtd,0)} itens`;
+  pdvPaySel = '';
+  document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('sel'));
+  document.getElementById('pdvPayOverlay').style.display = 'flex';
+}
+
+function pdvSelectPay(btn, forma) {
+  pdvPaySel = forma;
+  document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function pdvConfirmarPagamento() {
+  if (!pdvPaySel) { showToast('⚠️ Selecione a forma de pagamento'); return; }
+  const garcom  = document.getElementById('pdvGarcom').value || FUNCIONARIOS.find(f=>f.presente&&f.cargo==='Garçonete')?.nome || 'Ana Costa';
+  const total   = pdvGetTotal();
+  const mesaNum = pdvCurMesa.num;
+  const now     = new Date();
+  const dataStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
+  const horaStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const subtotal  = pdvGetSubtotal();
+  const descPct   = pdvGetDescPct();
+  const descValor = subtotal * descPct / 100;
+
+  // Adiciona à comanda
+  COMANDAS.unshift({
+    hora: `${String(now.getHours()).padStart(2,'0')}h${String(now.getMinutes()).padStart(2,'0')}`,
+    mesa: mesaNum, pax: pdvCurMesa.pax || 2,
+    itens: pdvPedido.reduce((s,i)=>s+i.qtd,0),
+    valor: subtotal, desconto: descValor, forma: pdvPaySel, garcom,
+  });
+
+  // Deduz estoque via ficha técnica
+  pdvPedido.forEach(item => {
+    const ficha = FICHA_TECNICA[item.nome];
+    if (!ficha) return;
+    ficha.forEach(ing => {
+      const ei = ESTOQUE.findIndex(e => e.nome === ing.insumo);
+      if (ei >= 0) ESTOQUE[ei].atual = Math.max(0, +(ESTOQUE[ei].atual - ing.qtd * item.qtd).toFixed(2));
+    });
+  });
+
+  // Registra saídas no histórico de estoque
+  pdvPedido.forEach(item => {
+    HISTORICO_ESTOQUE.unshift({
+      data:dataStr, hora:horaStr, insumo:item.nome, tipo:'saida',
+      qtd:item.qtd, un:'pç', nf:'—', resp:garcom, obs:`Venda PDV — Mesa ${mesaNum}`,
+    });
+  });
+
+  // Libera a mesa
+  const mesaIdx = MESAS.findIndex(m => m.num === mesaNum);
+  if (mesaIdx >= 0) {
+    MESAS[mesaIdx].status = 'livre';
+    delete MESAS[mesaIdx].pax; delete MESAS[mesaIdx].tempo; delete MESAS[mesaIdx].valor;
+  }
+  const pedIdx = PEDIDOS.findIndex(p => p.mesa === mesaNum);
+  if (pedIdx >= 0) PEDIDOS.splice(pedIdx, 1);
+
+  // Re-renderiza tudo
+  renderMesas(); renderPedidos(); renderMesasResume();
+  renderCaixa(); renderEstoque(); renderVisaoGeralKPIs();
+
+  showToast(`✅ Conta fechada! ${fmtMoeda(total)} · Mesa ${mesaNum} liberada`);
+  document.getElementById('pdvPayOverlay').style.display = 'none';
+  closePDV();
 }
 </script>
 </body>
