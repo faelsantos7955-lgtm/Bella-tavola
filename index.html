@@ -290,6 +290,37 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
 .pdv-pay-cancel{width:100%;padding:7px;background:none;border:none;font-size:12px;color:var(--text-3);cursor:pointer;margin-top:5px;font-family:inherit}
 .bt-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:#1C1208;color:#fff;padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:9999;transition:.35s;opacity:0;pointer-events:none;white-space:nowrap}
 .bt-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ALERTA MESA >2h */
+.mesa-card.alerta{border-color:var(--red)!important;animation:pulse-red 2s ease-in-out infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 2px rgba(192,57,43,.2)}50%{box-shadow:0 0 0 5px rgba(192,57,43,.35)}}
+.mesa-card.alerta .mesa-num,.mesa-card.alerta .mesa-status{color:var(--red)!important}
+
+/* NAV BADGE */
+.nav-est-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;min-width:18px;text-align:center;display:none}
+.nav-coz-badge{background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto;min-width:18px;text-align:center;display:none}
+
+/* COZINHA */
+.coz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.coz-card{background:var(--surface);border:2px solid var(--border);border-radius:14px;overflow:hidden}
+.coz-card.preparo{border-color:rgba(230,126,34,.5)}
+.coz-card.aguardando{border-color:rgba(201,150,58,.4)}
+.coz-card.entregue{border-color:rgba(45,134,83,.35);opacity:.65}
+.coz-head{padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.coz-head.preparo{background:var(--orange-light)}
+.coz-head.aguardando{background:var(--gold-light)}
+.coz-head.entregue{background:var(--green-light)}
+.coz-mesa{font-size:15px;font-weight:800;color:var(--text)}
+.coz-timer{font-size:11px;color:var(--text-3);margin-top:2px}
+.coz-items{padding:12px 16px;display:flex;flex-direction:column;gap:5px}
+.coz-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}
+.coz-qty{font-size:11px;font-weight:800;background:var(--surface-2);padding:2px 6px;border-radius:5px;color:var(--text);flex-shrink:0;min-width:24px;text-align:center}
+.coz-footer{padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.coz-btn{flex:1;padding:9px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.coz-btn-pronto{background:var(--green);color:#fff}
+.coz-btn-pronto:hover{background:#226b42}
+.coz-btn-pronto:disabled{background:var(--surface-2);color:var(--text-3);cursor:default}
+.coz-empty{text-align:center;padding:60px 20px;color:var(--text-3);font-size:14px}
 </style>
 </head>
 <body>
@@ -341,11 +372,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <span class="nav-icon">📅</span> Reservas
     <span id="reservasBadge" style="margin-left:auto;background:var(--primary);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px"></span>
   </div>
+  <div class="nav-item" onclick="showSection('cozinha',this)">
+    <span class="nav-icon">🍳</span> Cozinha
+    <span id="cozinhaBadge" class="nav-coz-badge"></span>
+  </div>
   <div class="nav-item" onclick="showSection('cardapio',this)">
     <span class="nav-icon">📋</span> Cardápio
   </div>
   <div class="nav-item" onclick="showSection('estoque',this)">
     <span class="nav-icon">📦</span> Estoque
+    <span id="estoqueBadge" class="nav-est-badge"></span>
   </div>
   <div class="nav-item" onclick="showSection('caixa',this)">
     <span class="nav-icon">💰</span> Caixa
@@ -490,6 +526,55 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     </div>
     <div class="card-body">
       <div class="grid-3" id="pedidosGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COZINHA ═══ -->
+<div class="section-panel" id="sec-cozinha">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+    <div>
+      <h1>Painel da Cozinha</h1>
+      <p>Pedidos em tempo real — marque como pronto quando o prato estiver finalizado</p>
+    </div>
+    <button onclick="renderCozinha()" style="padding:9px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🔄 Atualizar</button>
+  </div>
+
+  <div class="kpi-grid mb20" id="cozinhaKpis"></div>
+
+  <div class="card mb20">
+    <div class="card-header">
+      <div class="card-title"><div class="title-bar" style="background:var(--orange)"></div>Em Preparo</div>
+      <span id="cozPreparoCount" class="pill pill-orange">0</span>
+    </div>
+    <div class="card-body">
+      <div class="coz-grid" id="cozPreparoGrid">
+        <div class="coz-empty">Nenhum pedido em preparo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb20">
+    <div class="card-header">
+      <div class="card-title"><div class="title-bar" style="background:var(--gold)"></div>Aguardando</div>
+      <span id="cozAguardandoCount" class="pill pill-gold">0</span>
+    </div>
+    <div class="card-body">
+      <div class="coz-grid" id="cozAguardandoGrid">
+        <div class="coz-empty">Nenhum pedido aguardando</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="title-bar" style="background:var(--green)"></div>Entregues — Hoje</div>
+      <span id="cozEntregueCount" class="pill pill-green">0</span>
+    </div>
+    <div class="card-body">
+      <div class="coz-grid" id="cozEntregueGrid">
+        <div class="coz-empty">Nenhum pedido entregue ainda</div>
+      </div>
     </div>
   </div>
 </div>
@@ -851,25 +936,25 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     <div class="kpi-card green">
       <div class="kpi-icon">✅</div>
       <div class="kpi-label">Presentes</div>
-      <div class="kpi-value">9</div>
-      <div class="kpi-sub">de 10 colaboradores</div>
+      <div class="kpi-value" id="kpiFuncPresentes">—</div>
+      <div class="kpi-sub" id="kpiFuncPresentesSub">—</div>
     </div>
     <div class="kpi-card red">
       <div class="kpi-icon">❌</div>
       <div class="kpi-label">Ausentes</div>
-      <div class="kpi-value">1</div>
-      <div class="kpi-sub">1 falta justificada</div>
+      <div class="kpi-value" id="kpiFuncAusentes">—</div>
+      <div class="kpi-sub" id="kpiFuncAusentesSub">—</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-icon">🌅</div>
       <div class="kpi-label">Turno Almoço</div>
-      <div class="kpi-value">5</div>
+      <div class="kpi-value" id="kpiFuncAlmoco">—</div>
       <div class="kpi-sub">11h00 — 16h00</div>
     </div>
     <div class="kpi-card primary">
       <div class="kpi-icon">🌙</div>
       <div class="kpi-label">Turno Jantar</div>
-      <div class="kpi-value">5</div>
+      <div class="kpi-value" id="kpiFuncJantar">—</div>
       <div class="kpi-sub">18h00 — 23h30</div>
     </div>
   </div>
@@ -895,7 +980,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
     </div>
   </div>
 
-  <div class="card">
+  <div class="card mb20">
     <div class="card-header">
       <div class="card-title"><div class="title-bar"></div>Folha de Colaboradores</div>
     </div>
@@ -903,40 +988,51 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webk
       <table class="data-table" id="staffTable"></table>
     </div>
   </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><div class="title-bar" style="background:var(--gold)"></div>Performance por Garçom — Hoje</div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table class="data-table" id="garcomPerfTable"></table>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ RELATÓRIOS ═══ -->
 <div class="section-panel" id="sec-relatorios">
-  <div class="page-header">
-    <h1>Relatórios</h1>
-    <p>Análises de desempenho, horários de pico e tendências</p>
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+    <div>
+      <h1>Relatórios</h1>
+      <p>Análises de desempenho, horários de pico e tendências</p>
+    </div>
+    <button onclick="imprimirRelatorio()" style="flex-shrink:0;padding:9px 18px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">🖨️ Imprimir Relatório</button>
   </div>
 
   <div class="kpi-grid mb20">
     <div class="kpi-card primary">
       <div class="kpi-icon">📅</div>
-      <div class="kpi-label">Fat. Mensal (Abr)</div>
-      <div class="kpi-value">R$ 4.862</div>
-      <div class="kpi-sub">7 dias restantes</div>
-      <span class="kpi-badge badge-up">▲ 18% vs Mar</span>
+      <div class="kpi-label">Fat. do Dia</div>
+      <div class="kpi-value" id="relFatVal">—</div>
+      <div class="kpi-sub" id="relFatSub">—</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-icon">🍽️</div>
-      <div class="kpi-label">Pratos Vendidos</div>
-      <div class="kpi-value">1.842</div>
-      <div class="kpi-sub">no mês</div>
+      <div class="kpi-label">Itens Vendidos</div>
+      <div class="kpi-value" id="relPratosVal">—</div>
+      <div class="kpi-sub" id="relPratosSub">hoje</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-icon">👥</div>
-      <div class="kpi-label">Coberturas Mês</div>
-      <div class="kpi-value">847</div>
-      <div class="kpi-sub">média 121/dia</div>
+      <div class="kpi-label">Coberturas</div>
+      <div class="kpi-value" id="relCobertVal">—</div>
+      <div class="kpi-sub" id="relCobertSub">—</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-icon">⭐</div>
       <div class="kpi-label">Prato Campeão</div>
-      <div class="kpi-value" style="font-size:14px">Filé Madeira</div>
-      <div class="kpi-sub">87 porções no mês</div>
+      <div class="kpi-value" id="relCampeaoVal" style="font-size:14px">—</div>
+      <div class="kpi-sub" id="relCampeaoSub">—</div>
     </div>
   </div>
 
@@ -1423,17 +1519,22 @@ function renderMesasResume() {
 // ═══════════════════════════════════════════════════════
 function renderMesas() {
   const el = document.getElementById('mesasGrid');
-  el.innerHTML = MESAS.map(m => `
-    <div class="mesa-card ${m.status}" onclick="openPDV(${m.num})" title="Clique para abrir PDV">
-      <div class="mesa-num">${m.num}</div>
+  el.innerHTML = MESAS.map(m => {
+    const alerta = mesaAlertaHtml(m);
+    const tempo  = m.tempoLive || m.tempo || 'agora';
+    const alertaIcon = alerta ? ' ⚠️' : '';
+    return `
+    <div class="mesa-card ${m.status} ${alerta}" onclick="openPDV(${m.num})" title="${alerta ? '⚠️ Mesa há mais de 2h ocupada!' : 'Clique para abrir PDV'}">
+      <div class="mesa-num">${m.num}${alertaIcon}</div>
       <div class="mesa-status">${{livre:'Livre',ocupada:'Ocupada',reservada:'Reservada',conta:'Conta'}[m.status]}</div>
       <div class="mesa-detail">${
-        m.status==='ocupada' ? `${m.pax} pax · ${m.tempoLive||m.tempo||'agora'} · ${m.valor}` :
+        m.status==='ocupada' ? `${m.pax} pax · ${tempo} · ${m.valor}` :
         m.status==='reservada' ? m.reserva :
-        m.status==='conta' ? `${m.pax} pax · ${m.tempoLive||m.tempo||'agora'} · ${m.valor}` :
+        m.status==='conta' ? `${m.pax} pax · ${tempo} · ${m.valor}` :
         `${m.cap} lugares`
       }</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function statusPill(s) {
@@ -1565,6 +1666,7 @@ function renderEstoque() {
   }
   renderHistoricoEstoque();
   syncCardapioStatus();
+  updateEstoqueBadge();
 }
 
 function showEstoqueTab(tab, btn) {
@@ -1735,6 +1837,20 @@ function renderCaixa() {
 // RENDER — FUNCIONÁRIOS
 // ═══════════════════════════════════════════════════════
 function renderFuncionarios() {
+  const presentes = FUNCIONARIOS.filter(f => f.presente).length;
+  const ausentes  = FUNCIONARIOS.length - presentes;
+  const almoco    = FUNCIONARIOS.filter(f => f.turno === 'Almoço' || f.turno === 'Integral').length;
+  const jantar    = FUNCIONARIOS.filter(f => f.turno === 'Jantar' || f.turno === 'Integral').length;
+  const s = id => document.getElementById(id);
+  if (s('kpiFuncPresentes')) {
+    s('kpiFuncPresentes').textContent    = presentes;
+    s('kpiFuncPresentesSub').textContent = `de ${FUNCIONARIOS.length} colaboradores`;
+    s('kpiFuncAusentes').textContent     = ausentes;
+    s('kpiFuncAusentesSub').textContent  = ausentes === 1 ? '1 falta no dia' : `${ausentes} faltas no dia`;
+    s('kpiFuncAlmoco').textContent       = almoco;
+    s('kpiFuncJantar').textContent       = jantar;
+  }
+
   document.getElementById('staffGrid').innerHTML = FUNCIONARIOS.map(f => `
     <div class="staff-card">
       <div class="staff-avatar" style="background:${f.cor}">${f.nome.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
@@ -1757,6 +1873,8 @@ function renderFuncionarios() {
         <td>R$ ${f.salario.toLocaleString('pt-BR')},00</td>
         <td><span class="pill ${f.presente?'pill-green':'pill-red'}">${f.presente?'✓ Presente':'✗ Ausente'}</span></td>
       </tr>`).join('')}</tbody>`;
+
+  renderPerformanceGarcom();
 
   const escTbl = document.getElementById('escalaTable');
   const header = `<thead><tr><th>Colaborador</th>${ESCALA_DIAS.map(d=>`<th>${d}</th>`).join('')}</tr></thead>`;
@@ -1784,6 +1902,243 @@ function renderRelatorios() {
         <td>${p.qtd}</td>
         <td>R$ ${p.rec.toLocaleString('pt-BR')},00</td>
       </tr>`).join('')}</tbody>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 5 — BADGE ESTOQUE NA SIDEBAR
+// ═══════════════════════════════════════════════════════
+function updateEstoqueBadge() {
+  const criticos = ESTOQUE.filter(i => i.atual < i.min).length;
+  const badge = document.getElementById('estoqueBadge');
+  if (!badge) return;
+  if (criticos > 0) {
+    badge.textContent = criticos;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 6 — RELATÓRIOS LIVE
+// ═══════════════════════════════════════════════════════
+function renderRelatoriosKPIs() {
+  const fat    = COMANDAS.reduce((s,c) => s + c.valor, 0);
+  const itens  = COMANDAS.reduce((s,c) => s + c.itens, 0);
+  const pax    = COMANDAS.reduce((s,c) => s + c.pax, 0);
+  const ticket = COMANDAS.length > 0 ? fat / COMANDAS.length : 0;
+
+  // Prato campeão (via TOP_PRATOS histórico + pedidos do dia)
+  const contagem = {};
+  PEDIDOS.forEach(p => p.itens.forEach(i => {
+    contagem[i.nome] = (contagem[i.nome] || 0) + i.qtd;
+  }));
+  const campeao = Object.entries(contagem).sort((a,b) => b[1]-a[1])[0] || [TOP_PRATOS[0]?.nome, TOP_PRATOS[0]?.qtd];
+
+  const s = id => document.getElementById(id);
+  if (s('relFatVal')) {
+    s('relFatVal').textContent = fmtMoeda(fat);
+    s('relFatSub').textContent = `${COMANDAS.length} comanda${COMANDAS.length !== 1 ? 's' : ''} · ticket médio ${fmtMoeda(ticket)}`;
+    s('relPratosVal').textContent = itens;
+    s('relPratosSub').textContent = `${COMANDAS.length} comanda${COMANDAS.length !== 1 ? 's' : ''} hoje`;
+    s('relCobertVal').textContent = pax;
+    s('relCobertSub').textContent = pax > 0 ? `média ${(pax / Math.max(COMANDAS.length,1)).toFixed(1)} pax/mesa` : 'nenhuma cobertura ainda';
+    if (campeao) {
+      s('relCampeaoVal').textContent = campeao[0].length > 18 ? campeao[0].split(' ').slice(0,2).join(' ') : campeao[0];
+      s('relCampeaoSub').textContent = `${campeao[1]} porção${campeao[1] !== 1 ? 'ões' : ''} hoje`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 7 — PAINEL DA COZINHA
+// ═══════════════════════════════════════════════════════
+function renderCozinha() {
+  const preparo    = PEDIDOS.filter(p => p.status === 'Em Preparo');
+  const aguardando = PEDIDOS.filter(p => p.status === 'Aguardando');
+  const entregue   = PEDIDOS.filter(p => p.status === 'Entregue');
+
+  // KPIs
+  document.getElementById('cozinhaKpis').innerHTML = `
+    <div class="kpi-card orange">
+      <div class="kpi-icon">🔥</div>
+      <div class="kpi-label">Em Preparo</div>
+      <div class="kpi-value">${preparo.length}</div>
+      <div class="kpi-sub">na cozinha agora</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-label">Aguardando</div>
+      <div class="kpi-value">${aguardando.length}</div>
+      <div class="kpi-sub">pedidos recebidos</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Entregues</div>
+      <div class="kpi-value">${entregue.length}</div>
+      <div class="kpi-sub">hoje</div>
+    </div>
+    <div class="kpi-card primary">
+      <div class="kpi-icon">🍽️</div>
+      <div class="kpi-label">Total Pedidos</div>
+      <div class="kpi-value">${PEDIDOS.length}</div>
+      <div class="kpi-sub">em aberto</div>
+    </div>`;
+
+  function cozCard(p, btnDisabled) {
+    const mesa = MESAS.find(m => m.num === p.mesa);
+    const ts = mesa?.inicioOcupacao;
+    const timer = ts ? tempoDecorrido(ts) : (mesa?.tempoLive || mesa?.tempo || '—');
+    const statusCls = {
+      'Em Preparo': 'preparo', 'Aguardando': 'aguardando', 'Entregue': 'entregue'
+    }[p.status] || '';
+    return `
+      <div class="coz-card ${statusCls}">
+        <div class="coz-head ${statusCls}">
+          <div>
+            <div class="coz-mesa">Mesa ${p.mesa} · ${p.pax} pax</div>
+            <div class="coz-timer">⏱ ${timer} · ${p.garcom || '—'}</div>
+          </div>
+          <span class="pill ${statusCls==='preparo'?'pill-orange':statusCls==='aguardando'?'pill-gold':'pill-green'}">${p.status}</span>
+        </div>
+        <div class="coz-items">
+          ${p.itens.map(i => `<div class="coz-item"><span class="coz-qty">${i.qtd}×</span>${i.nome}</div>`).join('')}
+        </div>
+        <div class="coz-footer">
+          <button class="coz-btn coz-btn-pronto" onclick="marcarPronto(${p.mesa})" ${btnDisabled ? 'disabled' : ''}>
+            ${btnDisabled ? '✓ Entregue' : '✓ Marcar como Pronto'}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  const s = id => document.getElementById(id);
+  s('cozPreparoCount').textContent = preparo.length;
+  s('cozAguardandoCount').textContent = aguardando.length;
+  s('cozEntregueCount').textContent = entregue.length;
+  s('cozPreparoGrid').innerHTML    = preparo.length    ? preparo.map(p => cozCard(p, false)).join('') : '<div class="coz-empty">🍳 Nenhum prato em preparo</div>';
+  s('cozAguardandoGrid').innerHTML = aguardando.length ? aguardando.map(p => cozCard(p, false)).join('') : '<div class="coz-empty">✅ Nenhum pedido aguardando</div>';
+  s('cozEntregueGrid').innerHTML   = entregue.length   ? entregue.map(p => cozCard(p, true)).join('') : '<div class="coz-empty">Nenhum entregue ainda hoje</div>';
+
+  // Badge na sidebar
+  const ativos = preparo.length + aguardando.length;
+  const badge = document.getElementById('cozinhaBadge');
+  if (badge) {
+    badge.textContent = ativos || '';
+    badge.style.display = ativos > 0 ? 'inline-block' : 'none';
+  }
+}
+
+function marcarPronto(mesaNum) {
+  const idx = PEDIDOS.findIndex(p => p.mesa === mesaNum);
+  if (idx < 0) return;
+  PEDIDOS[idx].status = 'Entregue';
+  renderCozinha();
+  renderPedidos();
+  showToast(`✅ Mesa ${mesaNum} — pedido marcado como Entregue!`);
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 8 — PERFORMANCE POR GARÇOM
+// ═══════════════════════════════════════════════════════
+function renderPerformanceGarcom() {
+  const perf = {};
+  COMANDAS.forEach(c => {
+    if (!perf[c.garcom]) perf[c.garcom] = { comandas: 0, total: 0, pax: 0 };
+    perf[c.garcom].comandas++;
+    perf[c.garcom].total += c.valor;
+    perf[c.garcom].pax   += c.pax;
+  });
+
+  const rows = Object.entries(perf).sort((a,b) => b[1].total - a[1].total);
+  const tbl = document.getElementById('garcomPerfTable');
+  if (!tbl) return;
+
+  if (rows.length === 0) {
+    tbl.innerHTML = `<tbody><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-3)">Nenhuma comanda registrada ainda hoje</td></tr></tbody>`;
+    return;
+  }
+
+  const medals = ['🥇','🥈','🥉'];
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>#</th><th>Garçom / Garçonete</th><th>Comandas</th><th>Total Vendido</th><th>Ticket Médio</th>
+    </tr></thead>
+    <tbody>${rows.map(([nome, d], i) => `
+      <tr>
+        <td><strong>${medals[i] || (i+1)}</strong></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:30px;height:30px;border-radius:50%;background:${FUNCIONARIOS.find(f=>f.nome===nome)?.cor||'var(--primary)'};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff">${nome.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+            <strong>${nome}</strong>
+          </div>
+        </td>
+        <td>${d.comandas} comanda${d.comandas!==1?'s':''}</td>
+        <td><strong style="color:var(--green)">${fmtMoeda(d.total)}</strong></td>
+        <td>${fmtMoeda(d.total / d.comandas)}</td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 9 — IMPRIMIR RELATÓRIO
+// ═══════════════════════════════════════════════════════
+function imprimirRelatorio() {
+  const fat    = COMANDAS.reduce((s,c) => s + c.valor, 0);
+  const desc   = COMANDAS.reduce((s,c) => s + (c.desconto||0), 0);
+  const itens  = COMANDAS.reduce((s,c) => s + c.itens, 0);
+  const pax    = COMANDAS.reduce((s,c) => s + c.pax, 0);
+  const ticket = COMANDAS.length > 0 ? (fat - desc) / COMANDAS.length : 0;
+  const hoje   = new Date().toLocaleDateString('pt-BR');
+
+  // Agrega formas de pagamento
+  const formas = {};
+  COMANDAS.forEach(c => { formas[c.forma] = (formas[c.forma] || 0) + c.valor; });
+
+  // Performance garçom
+  const perf = {};
+  COMANDAS.forEach(c => {
+    if (!perf[c.garcom]) perf[c.garcom] = 0;
+    perf[c.garcom] += c.valor;
+  });
+
+  const topPratos = TOP_PRATOS.slice(0, 5);
+
+  const pr = document.getElementById('printRecibo');
+  pr.innerHTML = `
+    <div class="pr-logo">Bella Tavola</div>
+    <div style="text-align:center;font-size:11px;margin-bottom:4px">Relatório do Dia — ${hoje}</div>
+    <div class="pr-sep"></div>
+    <div class="pr-row"><span>Faturamento Bruto</span><span>${fmtMoeda(fat)}</span></div>
+    <div class="pr-row"><span>Descontos</span><span>-${fmtMoeda(desc)}</span></div>
+    <div class="pr-row pr-total"><span>Receita Líquida</span><span>${fmtMoeda(fat - desc)}</span></div>
+    <div class="pr-sep"></div>
+    <div class="pr-row"><span>Comandas fechadas</span><span>${COMANDAS.length}</span></div>
+    <div class="pr-row"><span>Itens vendidos</span><span>${itens}</span></div>
+    <div class="pr-row"><span>Coberturas</span><span>${pax}</span></div>
+    <div class="pr-row"><span>Ticket médio</span><span>${fmtMoeda(ticket)}</span></div>
+    <div class="pr-sep"></div>
+    <div style="font-weight:bold;margin:3px 0">FORMAS DE PAGAMENTO</div>
+    ${Object.entries(formas).map(([f,v]) => `<div class="pr-row"><span>${f}</span><span>${fmtMoeda(v)}</span></div>`).join('')}
+    <div class="pr-sep"></div>
+    <div style="font-weight:bold;margin:3px 0">PERFORMANCE GARÇONS</div>
+    ${Object.entries(perf).sort((a,b)=>b[1]-a[1]).map(([n,v]) => `<div class="pr-row"><span>${n.split(' ')[0]}</span><span>${fmtMoeda(v)}</span></div>`).join('')}
+    <div class="pr-sep"></div>
+    <div style="font-weight:bold;margin:3px 0">TOP 5 PRATOS (MÊS)</div>
+    ${topPratos.map((p,i) => `<div class="pr-row"><span>${i+1}. ${p.nome.split(' ').slice(0,3).join(' ')}</span><span>${p.qtd}x</span></div>`).join('')}
+    <div class="pr-sep"></div>
+    <div style="text-align:center;font-size:10px;margin-top:4px">Dev by Rafael Santos · © 2025</div>`;
+
+  window.print();
+}
+
+// ═══════════════════════════════════════════════════════
+// FEATURE 10 — ALERTA MESA >2h (integrado em renderMesas)
+// ═══════════════════════════════════════════════════════
+function mesaAlertaHtml(m) {
+  if (!m.inicioOcupacao) return '';
+  const mins = Math.floor((Date.now() - m.inicioOcupacao) / 60000);
+  return mins >= 120 ? 'alerta' : '';
 }
 
 // ═══════════════════════════════════════════════════════
@@ -2254,11 +2609,14 @@ function initApp() {
   renderMesasResume();
   renderMesas();
   renderPedidos();
+  renderCozinha();
   renderMenu();
   renderEstoque();
   renderCaixa();
   renderFuncionarios();
   renderRelatorios();
+  renderRelatoriosKPIs();
+  updateEstoqueBadge();
   setTimeout(initCharts, 100);
   setInterval(tickMesas, 60000);
 }
@@ -2630,7 +2988,7 @@ function pdvEnviarCozinha() {
   }
 
   showToast(`🍳 Pedido da Mesa ${mesaNum} enviado para a cozinha!`);
-  renderMesas(); renderPedidos(); renderMesasResume(); renderVisaoGeralKPIs();
+  renderMesas(); renderPedidos(); renderMesasResume(); renderVisaoGeralKPIs(); renderCozinha();
   closePDV();
 }
 
@@ -2702,7 +3060,8 @@ function pdvConfirmarPagamento() {
 
   // Re-renderiza tudo
   renderMesas(); renderPedidos(); renderMesasResume();
-  renderCaixa(); renderEstoque(); renderVisaoGeralKPIs(); syncCardapioStatus();
+  renderCaixa(); renderEstoque(); renderVisaoGeralKPIs(); renderCozinha();
+  renderRelatoriosKPIs(); renderPerformanceGarcom(); syncCardapioStatus();
 
   showToast(`✅ Conta fechada! ${fmtMoeda(total)} · Mesa ${mesaNum} liberada`);
   document.getElementById('pdvPayOverlay').style.display = 'none';
